@@ -28,30 +28,74 @@ function jaVoices() {
 
 // Giữ tham chiếu để Chrome không thu hồi utterance khi đang đọc.
 let current: SpeechSynthesisUtterance | null = null;
+let watchdog: ReturnType<typeof setTimeout> | undefined;
+
+const PROBLEM = "kaiwa:speech";
+const report = (failed: boolean) => window.dispatchEvent(new CustomEvent(PROBLEM, { detail: failed }));
 
 export function speak(text: string, onEnd?: () => void) {
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return report(true);
+  utter(text, onEnd, false);
+}
+
+function utter(text: string, onEnd: (() => void) | undefined, retry: boolean) {
+  const synth = window.speechSynthesis;
   const { rate, voice: chosen } = getState();
   const voices = jaVoices();
   const u = new SpeechSynthesisUtterance(text.replaceAll("＿", ""));
   u.lang = "ja-JP";
   u.rate = rate;
-  const voice = voices.find((v) => v.voiceURI === chosen) ?? voices[0];
+  // Lần thử lại để máy tự chọn giọng, phòng khi giọng trong danh sách không dùng được.
+  const voice = retry ? undefined : (voices.find((v) => v.voiceURI === chosen) ?? voices[0]);
   if (voice) u.voice = voice;
-  current = u;
+  const fail = () => {
+    if (current !== u) return;
+    clearTimeout(watchdog);
+    if (!retry) return utter(text, onEnd, true);
+    current = null;
+    synth.cancel();
+    report(true);
+  };
+  u.onstart = () => {
+    if (current !== u) return;
+    clearTimeout(watchdog);
+    report(false);
+  };
   u.onend = () => {
     // Bị thay bằng câu khác hoặc bị dừng thì không gọi tiếp.
     if (current !== u) return;
+    clearTimeout(watchdog);
     current = null;
     onEnd?.();
   };
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
+  u.onerror = fail;
+  clearTimeout(watchdog);
+  current = u;
+  // Safari trên iOS có thể kẹt khi cancel() lúc không có gì đang đọc, nên chỉ gọi khi cần.
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.speak(u);
+  synth.resume();
+  // Safari có lúc không báo lỗi mà cũng không đọc. Đang đọc nhưng thiếu onstart thì bỏ qua.
+  watchdog = setTimeout(() => {
+    if (!synth.speaking || synth.pending) fail();
+  }, 3000);
 }
 
 export function stopSpeaking() {
   current = null;
+  clearTimeout(watchdog);
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+/** `true` khi lần nghe gần nhất máy không đọc được. */
+export function useSpeechFailed() {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setFailed((e as CustomEvent<boolean>).detail);
+    window.addEventListener(PROBLEM, on);
+    return () => window.removeEventListener(PROBLEM, on);
+  }, []);
+  return failed;
 }
 
 /** `null` khi danh sách giọng còn đang tải, mảng rỗng khi máy không có giọng Nhật. */
@@ -67,11 +111,12 @@ export function useJaVoices(): SpeechSynthesisVoice[] | null {
       if (synth.getVoices().length > 0) setVoices(jaVoices());
     };
     check();
-    synth.addEventListener("voiceschanged", check);
+    // Safari cũ không có addEventListener trên speechSynthesis.
+    synth.addEventListener?.("voiceschanged", check);
     // Có máy không bao giờ phát voiceschanged vì không có giọng nào.
     const timer = setTimeout(() => setVoices(jaVoices()), 3000);
     return () => {
-      synth.removeEventListener("voiceschanged", check);
+      synth.removeEventListener?.("voiceschanged", check);
       clearTimeout(timer);
     };
   }, []);

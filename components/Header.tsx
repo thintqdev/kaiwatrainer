@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { canTranscribe } from "@/lib/recorder";
 import { SEASONS, type Season } from "@/lib/season";
-import { isFemale, speak, useJaVoices } from "@/lib/speech";
+import { isFemale, speak, useJaVoices, useSpeechFailed } from "@/lib/speech";
 import { Icon } from "./Icon";
 import { Nav } from "./Nav";
 import { TRANSCRIBE_NOTICE } from "./Recorder";
@@ -32,6 +32,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const voices = useJaVoices();
+  const speechFailed = useSpeechFailed();
 
   // Ẩn/hiện bằng CSS nên nội dung các trang vẫn là Server Component.
   useEffect(() => {
@@ -130,12 +131,14 @@ export function Header() {
           </div>
         </div>
       )}
-      {voices?.length === 0 && !dismissed && (
+      {(speechFailed || voices?.length === 0) && !dismissed && (
         <div role="status" className="bg-edit-bg text-ink">
           <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2 text-sm">
             <p className="flex-1">
-              Máy chưa có giọng đọc tiếng Nhật nên nút nghe có thể không hoạt động. Hãy cài giọng tiếng Nhật trong
-              phần cài đặt giọng nói của máy rồi tải lại trang.
+              {speechFailed ? "Máy không đọc được câu này." : "Trình duyệt không thấy giọng đọc tiếng Nhật, nút nghe có thể không hoạt động."}{" "}
+              Trên iPhone: tắt chế độ im lặng, tăng âm lượng, tải giọng tiếng Nhật trong Cài đặt &gt; Trợ năng &gt; Nội
+              dung được đọc (hoặc Đọc &amp; Nói) &gt; Giọng nói, rồi tải lại trang. Máy khác: cài giọng tiếng Nhật trong
+              cài đặt giọng nói.
             </p>
             <button type="button" onClick={() => setDismissed(true)} className="min-h-11 px-2 font-semibold">
               Đóng
