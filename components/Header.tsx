@@ -6,6 +6,7 @@ import { canTranscribe } from "@/lib/recorder";
 import { SEASONS, type Season } from "@/lib/season";
 import { isFemale, speak, useJaVoices, useSpeechFailed } from "@/lib/speech";
 import { Icon } from "./Icon";
+import { InstallHint } from "./InstallHint";
 import { Nav } from "./Nav";
 import { TRANSCRIBE_NOTICE } from "./Recorder";
 import { RATES, update, useStore } from "@/lib/store";
@@ -43,7 +44,7 @@ export function Header() {
 
   return (
     <header className="noren sticky top-0 z-10 bg-beni text-white">
-      <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-1.5">
+      <div className="mx-auto flex max-w-3xl items-center gap-2 px-[max(1rem,env(safe-area-inset-left))] py-1.5">
         <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-bold">
           <span lang="ja" className="mincho grid size-9 place-items-center rounded-full bg-white text-xl leading-none text-[#c4202f]" aria-hidden="true">
             話
@@ -65,6 +66,7 @@ export function Header() {
       {open && (
         <div id="settings" className="bg-card text-ink">
           <div className="mx-auto max-w-2xl space-y-1 px-4 py-3">
+          <InstallHint />
           <Toggle label="Hiện furigana" on={furigana} onChange={(v) => update({ furigana: v })} />
           <Toggle label="Hiện nghĩa tiếng Việt" on={meaning} onChange={(v) => update({ meaning: v })} />
           {canTranscribe() && (

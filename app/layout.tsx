@@ -15,9 +15,13 @@ const SEASON_SCRIPT = `try{var s=JSON.parse(localStorage.getItem(\`kaiwa:v1\`)||
 export const metadata: Metadata = {
   title: { default: "Kaiwa Trainer", template: "%s | Kaiwa Trainer" },
   description: "Luyện nói tiếng Nhật theo phương pháp COPY, PASTE, EDIT, REPEAT.",
+  // Mở từ màn hình chính iOS thì chạy toàn màn hình như app.
+  appleWebApp: { capable: true, title: "Kaiwa", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
+  // Cần để env(safe-area-inset-*) có giá trị, tránh vạch Home đè lên menu.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#c4202f" },
     { media: "(prefers-color-scheme: dark)", color: "#a11d2b" },
@@ -31,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script>{SEASON_SCRIPT}</script>
         <Scenery />
         <Header />
-        <main className="mx-auto max-w-2xl px-4 pt-7 pb-24 sm:pb-12">{children}</main>
+        <main className="mx-auto max-w-2xl px-4 pt-7 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-12">{children}</main>
         <Nav place="bottom" />
       </body>
     </html>
