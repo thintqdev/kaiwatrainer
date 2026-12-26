@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { canTranscribe } from "@/lib/recorder";
+import { SEASONS, type Season } from "@/lib/season";
+import { isFemale, speak, useJaVoices } from "@/lib/speech";
+import { Icon } from "./Icon";
+import { Nav } from "./Nav";
+import { TRANSCRIBE_NOTICE } from "./Recorder";
+import { RATES, update, useStore } from "@/lib/store";
+
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="flex min-h-11 w-full items-center justify-between gap-4"
+    >
+      <span>{label}</span>
+      <span className={`flex h-7 w-12 items-center rounded-full p-1 ${on ? "justify-end bg-copy" : "justify-start bg-muted"}`}>
+        <span className="size-5 rounded-full bg-card" />
+      </span>
+    </button>
+  );
+}
+
+export function Header() {
+  const { furigana, meaning, rate, voice, liveText, season } = useStore();
+  const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const voices = useJaVoices();
+
+  // Ẩn/hiện bằng CSS nên nội dung các trang vẫn là Server Component.
+  useEffect(() => {
+    const el = document.documentElement;
+    el.toggleAttribute("data-no-furigana", !furigana);
+    el.toggleAttribute("data-no-meaning", !meaning);
+  }, [furigana, meaning]);
+
+  return (
+    <header className="noren sticky top-0 z-10 bg-beni text-white">
+      <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-1.5">
+        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-bold">
+          <span lang="ja" className="mincho grid size-9 place-items-center rounded-full bg-white text-xl leading-none text-[#c4202f]" aria-hidden="true">
+            話
+          </span>
+          Kaiwa
+        </Link>
+        <Nav place="top" />
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="settings"
+          aria-label="Cài đặt"
+          onClick={() => setOpen(!open)}
+          className={`grid size-11 place-items-center rounded-xl ${open ? "bg-white text-[#c4202f]" : "hover:bg-white/15"}`}
+        >
+          <Icon name="settings" />
+        </button>
+      </div>
+      {open && (
+        <div id="settings" className="bg-card text-ink">
+          <div className="mx-auto max-w-2xl space-y-1 px-4 py-3">
+          <Toggle label="Hiện furigana" on={furigana} onChange={(v) => update({ furigana: v })} />
+          <Toggle label="Hiện nghĩa tiếng Việt" on={meaning} onChange={(v) => update({ meaning: v })} />
+          {canTranscribe() && (
+            <div>
+              <Toggle label="Hiện chữ khi ghi âm" on={liveText} onChange={(v) => update({ liveText: v })} />
+              <p className="text-sm text-muted">{TRANSCRIBE_NOTICE}</p>
+            </div>
+          )}
+          {voices && voices.length > 0 && (
+            <label className="flex min-h-11 items-center justify-between gap-4">
+              <span className="shrink-0">Giọng đọc</span>
+              <select
+                value={voices.some((v) => v.voiceURI === voice) ? voice! : ""}
+                onChange={(e) => {
+                  update({ voice: e.target.value || null });
+                  speak("こんにちは。よろしくお願いします。");
+                }}
+                className="min-h-11 min-w-0 rounded-xl border border-line bg-card px-2"
+              >
+                <option value="">Tự chọn giọng nữ</option>
+                {voices.map((v) => {
+                  const f = isFemale(v);
+                  return (
+                    <option key={v.voiceURI} value={v.voiceURI}>
+                      {v.name.replace(/ \(.*/, "")}
+                      {f === null ? "" : f ? " (nữ)" : " (nam)"}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+          )}
+          <label className="flex min-h-11 items-center justify-between gap-4">
+            <span>Cảnh nền</span>
+            <select
+              value={season ?? ""}
+              onChange={(e) => update({ season: (e.target.value || null) as Season | null })}
+              className="min-h-11 rounded-xl border border-line bg-card px-2"
+            >
+              <option value="">Theo mùa hiện tại</option>
+              {Object.entries(SEASONS).map(([k, name]) => (
+                <option key={k} value={k}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <span>Tốc độ đọc</span>
+            <div className="flex gap-1">
+              {RATES.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={rate === r}
+                  onClick={() => update({ rate: r })}
+                  className={`min-h-11 min-w-14 rounded-xl border ${rate === r ? "border-copy bg-copy font-bold text-card" : "border-line"}`}
+                >
+                  {r.toFixed(r === 0.85 ? 2 : 1)}
+                </button>
+              ))}
+            </div>
+          </div>
+          </div>
+        </div>
+      )}
+      {voices?.length === 0 && !dismissed && (
+        <div role="status" className="bg-edit-bg text-ink">
+          <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2 text-sm">
+            <p className="flex-1">
+              Máy chưa có giọng đọc tiếng Nhật nên nút nghe có thể không hoạt động. Hãy cài giọng tiếng Nhật trong
+              phần cài đặt giọng nói của máy rồi tải lại trang.
+            </p>
+            <button type="button" onClick={() => setDismissed(true)} className="min-h-11 px-2 font-semibold">
+              Đóng
+            </button>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

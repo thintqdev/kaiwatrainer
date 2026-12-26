@@ -1,0 +1,137 @@
+# Kaiwa Trainer: web luyện nói tiếng Nhật
+
+## Mục tiêu
+Làm một web **đơn giản** bằng Next.js để một người Việt (kỹ sư IT, trình độ N3–N2) luyện **nói** tiếng Nhật theo phương pháp COPY → PASTE → EDIT → REPEAT. Người học chỉ đọc và nói theo, **không gõ, không viết bài**.
+
+Dữ liệu có sẵn trong `kaiwa_data.json`. Không cần backend, database hay đăng nhập.
+
+## Công nghệ
+- Next.js bản ổn định mới nhất, App Router, TypeScript, Tailwind CSS. Kiểm tra tài liệu của đúng phiên bản được cài trước khi viết code.
+- Static export (`output: 'export'`), chạy được bằng `npm run dev` và `npm run build`.
+- Không thêm thư viện UI hay quản lý state nếu chưa thật sự cần.
+- Đặt dữ liệu tại `data/kaiwa_data.json`. Nếu file đang ở thư mục gốc thì chuyển vào đó.
+- File khoảng 1,7 MB: đọc ở Server Component, sinh trang tĩnh bằng `generateStaticParams`, chỉ truyền xuống client phần trang đó cần. Không import cả file vào Client Component.
+
+## Cấu trúc dữ liệu
+
+```ts
+type Jp = { text: string; furigana: string; reading: string };
+type Sentence = Jp & { vi: string };
+
+type Pattern = Jp & {
+  id: string;                    // "d001-p1"
+  vi: string;                    // nghĩa của mẫu câu
+  note: string;                  // giải thích tiếng Việt, có lẫn chữ Nhật kèm furigana
+  examples: Sentence[];
+  registers: (Jp & { to: 'boss' | 'colleague' | 'junior'; label: string })[];
+  substitutions: (Jp & { vi: string; topic: string | null })[];
+  practice: Sentence[];
+};
+
+type Day = {
+  day: number;                   // 1..140
+  title: string;
+  situation: string;
+  keywords: Jp | null;
+  patterns: Pattern[];           // luôn có 2
+  personalExamples: Sentence[];
+  buildUp: Sentence[];           // câu gốc → mở rộng → cá nhân hóa
+  buildUpNote: string | null;
+  qa: { question: Sentence; answer: Sentence; why: Sentence; askBack: Sentence };
+};
+
+type Data = {
+  title: string;
+  version: number;
+  days: Day[];
+  appendices: {
+    id: 'catchphrases' | 'situations';
+    title: string;
+    groups: { title: string; sentences: (Sentence & { id: string })[] }[];
+  }[];
+};
+```
+
+### Trường có thể trống (giao diện phải ẩn khối tương ứng)
+- Ngày 1–20: `registers` là mảng rỗng.
+- Ngày 101–140: `personalExamples` và `buildUp` rỗng, `buildUpNote` và `keywords` là `null`.
+- `substitutions[].topic` có thể là `null`.
+
+## Furigana
+Định dạng là `漢字{かんじ}`. `note`, `buildUpNote` và các chuỗi tiếng Việt cũng có thể chứa định dạng này, nên mọi chuỗi hiển thị đều đi qua một component chung. Không dùng `dangerouslySetInnerHTML`.
+
+```tsx
+const RE = /([一-龯々]+)\{([^}]+)\}/g;
+
+export function Ruby({ s }: { s: string }) {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of s.matchAll(RE)) {
+    out.push(s.slice(last, m.index));
+    out.push(<ruby key={m.index}>{m[1]}<rt>{m[2]}</rt></ruby>);
+    last = m.index! + m[0].length;
+  }
+  out.push(s.slice(last));
+  return <>{out}</>;
+}
+```
+
+Thẻ chứa tiếng Nhật đặt `lang="ja"`, `line-height` đủ rộng để furigana không chồng chữ.
+
+## Các trang
+1. **`/`**: danh sách 140 ngày chia theo giai đoạn, hiện tiến độ, nút "Học tiếp" tới ngày đang học.
+2. **`/day/[day]`**: hai mẫu câu với các khối COPY, ba cách nói, PASTE, ví dụ, EDIT, REPEAT. Có nút ngày trước, ngày sau và đánh dấu đã thuộc.
+3. **`/day/[day]/practice`**: luyện phản xạ từng thẻ.
+4. **`/phrases`**: hai phụ lục, lọc theo nhóm.
+
+Giai đoạn (không có trong JSON, khai báo trong code):
+
+| Ngày | Tên |
+|---|---|
+| 1–10 | Bản thân, sở thích, cuộc sống |
+| 11–20 | Giao tiếp hằng ngày |
+| 21–30 | Công việc và IT |
+| 31–40 | Ý kiến, cảm xúc, lý do |
+| 41–50 | Kể chuyện, quá khứ, tương lai |
+| 51–60 | Hội thoại thực tế |
+| 61–100 | Đời sống và mở rộng |
+| 101–140 | Ngữ pháp nâng cao |
+
+## Luyện phản xạ (tính năng quan trọng nhất)
+- Mặt trước hiện **tiếng Việt**. Người học tự nói thành tiếng rồi mới lật xem tiếng Nhật.
+- Nguồn thẻ: `examples`, `practice`, và `qa` theo đúng thứ tự hỏi → đáp → tại sao → hỏi ngược.
+- Sau khi lật: nút nghe, nút "Nói được" và "Chưa được". Thẻ "Chưa được" quay lại cuối lượt.
+- Phím tắt: `Space` lật, `1` chưa được, `2` nói được, `P` phát âm.
+
+## Phát âm
+- Dùng `window.speechSynthesis`, `lang = 'ja-JP'`, đọc trường `text`, bỏ ký tự `＿` trước khi đọc.
+- Cho chọn tốc độ (0.7, 0.85, 1.0).
+- Giọng nói tải bất đồng bộ, cần nghe sự kiện `voiceschanged`. Máy không có giọng tiếng Nhật thì báo cho người dùng.
+
+## Cài đặt và lưu tiến độ
+- Công tắc bật/tắt furigana và nghĩa tiếng Việt.
+- Lưu vào `localStorage`: ngày đã thuộc, ngày đang học (mặc định **3**), cài đặt. Đọc sau khi mount để tránh lỗi hydration.
+- Ôn lại: đánh dấu các ngày đến hạn sau 1, 3 và 7 ngày kể từ lúc đánh dấu đã thuộc, hiện ở trang chủ.
+
+## Giao diện
+- Ưu tiên điện thoại, chữ Nhật to (tối thiểu 18px), nút dễ bấm.
+- Tối giản, có chế độ tối theo hệ thống.
+- Phân biệt màu: COPY xanh dương, PASTE xanh lá, EDIT cam, REPEAT tím.
+
+## Quy tắc
+- **Không tự sửa, thêm hay dịch lại nội dung trong JSON.** Nội dung chưa được người bản xứ hiệu đính, thấy chỗ nghi sai thì liệt kê cho người dùng.
+- Không tự ghép `substitutions` vào chỗ `＿＿＿` để tạo câu mới, vì dạng từ không phải lúc nào cũng khớp ngữ pháp. Chỉ hiển thị để người học tự ghép miệng.
+- Giao diện bằng tiếng Việt.
+
+## Thứ tự làm
+1. Khởi tạo project, định nghĩa type, hàm đọc dữ liệu, component `Ruby`.
+2. Trang chủ và trang ngày.
+3. Trang luyện phản xạ và phát âm.
+4. Trang phụ lục, cài đặt, tiến độ, ôn tập.
+
+## Hoàn thành khi
+- `npm run build` không lỗi, không có lỗi hydration trong console.
+- Mở được ngày 1, 21 và 101, khối không có dữ liệu được ẩn.
+- Furigana đúng vị trí, tắt/bật được.
+- Tải lại trang vẫn giữ tiến độ.
+- Dùng tốt ở chiều ngang 375px.
