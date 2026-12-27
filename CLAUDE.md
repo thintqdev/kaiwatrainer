@@ -117,7 +117,7 @@ Giai đoạn (không có trong JSON, khai báo trong code):
 - Trang `/sync`: tạo mã 16 ký tự kèm QR, máy khác quét hoặc nhập mã để vào nhóm. Không có tài khoản.
 - Dữ liệu mã hoá trên máy bằng khoá lấy từ mã (`lib/sync.ts`), server chỉ giữ bản mã hoá trong Upstash Redis, mỗi thiết bị một ô.
 - Chỉ đồng bộ tiến độ, cài đặt thì mỗi máy giữ riêng. Đổi tiến độ của một ngày phải ghi cả `edits` để gộp đúng (`lib/store.ts`).
-- Biến môi trường: `KV_REST_API_URL`, `KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). Thiếu thì `npm run dev` lưu tạm trong bộ nhớ, production trả lỗi 503.
+- Biến môi trường: `KAIWA_KV_REST_API_URL`, `KAIWA_KV_REST_API_TOKEN` (ưu tiên, dùng khi trùng tên với dự án khác), hoặc `KV_REST_API_URL`, `KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). Thiếu thì `npm run dev` lưu tạm trong bộ nhớ, production trả lỗi 503.
 
 ## Giao diện
 - Ưu tiên điện thoại, chữ Nhật to (tối thiểu 18px), nút dễ bấm.

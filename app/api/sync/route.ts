@@ -11,8 +11,13 @@ const BASE = "base";
 
 type Command = (string | number)[];
 
-const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+/** Tên có tiền tố KAIWA_ được ưu tiên, để dùng chung database với dự án khác mà không trùng biến. */
+const env = process.env;
+const [url, token] = [
+  [env.KAIWA_KV_REST_API_URL, env.KAIWA_KV_REST_API_TOKEN],
+  [env.KV_REST_API_URL, env.KV_REST_API_TOKEN],
+  [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN],
+].find(([u, t]) => u && t) ?? [];
 
 /** Chỉ dùng khi chạy `npm run dev` mà chưa có Redis, tắt server là mất. */
 const memory = ((globalThis as { __sync?: Map<string, Map<string, string>> }).__sync ??= new Map());
