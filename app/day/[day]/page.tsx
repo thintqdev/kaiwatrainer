@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Block } from "@/components/Block";
 import { DayActions } from "@/components/DayActions";
-import { Icon } from "@/components/Icon";
+import { DayArrow, DayGate } from "@/components/DayGate";
 import { Line } from "@/components/Line";
 import { RepeatArea, RepeatLine } from "@/components/Repeat";
 import { Ruby } from "@/components/Ruby";
@@ -236,51 +235,47 @@ export default async function DayPage({ params }: PageProps<"/day/[day]">) {
     ),
   });
 
-  const arrow = "grid size-11 shrink-0 place-items-center rounded-full bg-page text-muted";
-
   return (
-    <article>
-      <header className="card p-4 sm:p-6">
-        <nav aria-label="Chuyển ngày" className="flex items-center justify-between gap-2">
-          {prev ? (
-            <Link href={`/day/${prev.day}`} aria-label={`Ngày ${prev.day}`} className={arrow}>
-              <Icon name="back" />
-            </Link>
-          ) : (
-            <span className="size-11" />
-          )}
-          <p className="text-center text-sm leading-snug text-muted">
-            <span className="block text-lg font-bold text-shu">Ngày {d.day}</span>
-            {phase.name}
-          </p>
-          {next ? (
-            <Link href={`/day/${next.day}`} aria-label={`Ngày ${next.day}`} className={arrow}>
-              <Icon name="chevron" />
-            </Link>
-          ) : (
-            <span className="size-11" />
-          )}
-        </nav>
-        <div className="mt-2 flex items-center gap-3">
-          <span
-            lang="ja"
-            aria-hidden="true"
-            className="shippo mincho grid size-14 shrink-0 place-items-center rounded-2xl text-3xl leading-none font-bold text-white"
-            style={{ backgroundColor: phase.color }}
-          >
-            {phase.kanji}
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-xl leading-tight font-bold text-balance sm:text-2xl">
-              <Ruby s={d.title} />
-            </h1>
-            <p className="mt-0.5 leading-snug text-muted">
-              <Ruby s={d.situation} />
+    <DayGate day={d.day}>
+      <article className="reveal">
+        <header className="card p-4 sm:p-6">
+          <nav aria-label="Chuyển ngày" className="flex items-center justify-between gap-2">
+            {prev ? (
+              <DayArrow day={prev.day} icon="back" />
+            ) : (
+              <span className="size-11" />
+            )}
+            <p className="text-center text-sm leading-snug text-muted">
+              <span className="block text-lg font-bold text-shu">Ngày {d.day}</span>
+              {phase.name}
             </p>
+            {next ? (
+              <DayArrow day={next.day} icon="chevron" />
+            ) : (
+              <span className="size-11" />
+            )}
+          </nav>
+          <div className="mt-2 flex items-center gap-3">
+            <span
+              lang="ja"
+              aria-hidden="true"
+              className="shippo mincho grid size-14 shrink-0 place-items-center rounded-2xl text-3xl leading-none font-bold text-white"
+              style={{ backgroundColor: phase.color }}
+            >
+              {phase.kanji}
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-xl leading-tight font-bold text-balance sm:text-2xl">
+                <Ruby s={d.title} />
+              </h1>
+              <p className="mt-0.5 leading-snug text-muted">
+                <Ruby s={d.situation} />
+              </p>
+            </div>
           </div>
-        </div>
-      </header>
-      <Tabs key={d.day} tabs={tabs} label="Các bước của bài" steps />
-    </article>
+        </header>
+        <Tabs key={d.day} tabs={tabs} label="Các bước của bài" steps />
+      </article>
+    </DayGate>
   );
 }

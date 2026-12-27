@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DayGate } from "@/components/DayGate";
 import { Icon } from "@/components/Icon";
 import { Practice, type Card } from "@/components/Practice";
 import { Ruby } from "@/components/Ruby";
@@ -31,13 +32,15 @@ export default async function PracticePage({ params }: PageProps<"/day/[day]/pra
   ];
 
   return (
-    <div className="flex min-h-[calc(100dvh-12.5rem)] sm:min-h-[calc(100dvh-9rem)] flex-col">
-      <Link href={`/day/${d.day}`} className="-mt-2 flex min-h-11 items-center gap-1 text-muted">
-        <Icon name="back" />
-        <span>Ngày {d.day}: <Ruby s={d.title} /></span>
-      </Link>
-      <h1 className="heading mb-3">Luyện phản xạ</h1>
-      <Practice key={d.day} day={d.day} cards={cards} />
-    </div>
+    <DayGate day={d.day}>
+      <div className="flex min-h-[calc(100dvh-12.5rem)] sm:min-h-[calc(100dvh-9rem)] flex-col">
+        <Link href={`/day/${d.day}`} className="-mt-2 flex min-h-11 items-center gap-1 text-muted">
+          <Icon name="back" />
+          <span>Ngày {d.day}: <Ruby s={d.title} /></span>
+        </Link>
+        <h1 className="heading mb-3">Luyện phản xạ</h1>
+        <Practice key={d.day} day={d.day} cards={cards} />
+      </div>
+    </DayGate>
   );
 }

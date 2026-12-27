@@ -7,6 +7,7 @@ import { logStudy } from "@/lib/store";
 import { DayActions } from "./DayActions";
 import { WellDoneStamp } from "./Decor";
 import { Icon } from "./Icon";
+import { Mascot } from "./Mascot";
 import { Recorder, type RecorderHandle } from "./Recorder";
 import { Ruby } from "./Ruby";
 
@@ -72,7 +73,10 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
     return (
       <div className="space-y-3">
         <div className="card mb-6 px-5 py-8 text-center">
-          <WellDoneStamp />
+          <div className="flex items-end justify-center gap-2">
+            <Mascot mood="cheer" className="w-32" />
+            <WellDoneStamp />
+          </div>
           <h2 className="mt-4 text-2xl font-bold">Xong lượt này</h2>
           <p className="mt-1 text-muted">
             Nói được ngay {cards.length - missed.length}/{cards.length} câu.
@@ -115,7 +119,10 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
               <p className="text-2xl leading-snug font-bold text-balance">
                 <Ruby s={card.vi} />
               </p>
-              <p className="mt-5 text-muted">Nói thành tiếng bằng tiếng Nhật rồi mới lật. Ghi âm nếu muốn so với câu mẫu.</p>
+              <div className="mt-5 flex items-end gap-3">
+                <Mascot className="w-18" />
+                <p className="text-muted">Nói thành tiếng bằng tiếng Nhật rồi mới lật. Ghi âm nếu muốn so với câu mẫu.</p>
+              </div>
             </div>
           </div>
           {/* Mặt sau chỉ có chữ khi đã lật, để đáp án không lộ */}

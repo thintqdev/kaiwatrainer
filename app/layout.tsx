@@ -13,10 +13,10 @@ const jaFont = Zen_Maru_Gothic({ weight: ["500", "700"], preload: false, variabl
 const SEASON_SCRIPT = `try{var s=JSON.parse(localStorage.getItem(\`kaiwa:v1\`)||\`{}\`).season}catch(e){}document.documentElement.dataset.season=s||[\`winter\`,\`spring\`,\`summer\`,\`autumn\`][Math.floor((new Date().getMonth()+1)%12/3)]`;
 
 export const metadata: Metadata = {
-  title: { default: "Kaiwa Trainer", template: "%s | Kaiwa Trainer" },
+  title: { default: "Mochi Kaiwa", template: "%s | Mochi Kaiwa" },
   description: "Luyện nói tiếng Nhật theo phương pháp COPY, PASTE, EDIT, REPEAT.",
   // Mở từ màn hình chính iOS thì chạy toàn màn hình như app.
-  appleWebApp: { capable: true, title: "Kaiwa", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Mochi", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

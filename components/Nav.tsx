@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
+import { activeDay } from "@/lib/unlock";
 import { Icon } from "./Icon";
 
 /** Menu chính: dưới đáy màn hình trên điện thoại, trong đầu trang trên máy tính. */
 export function Nav({ place }: { place: "top" | "bottom" }) {
   const path = usePathname();
-  const { currentDay } = useStore();
+  const currentDay = activeDay(useStore());
   const practicing = path.includes("/practice");
   const items = [
     { href: "/", label: "Trang chủ", icon: "home", active: path === "/", tone: "bg-shu" },
@@ -25,7 +26,7 @@ export function Nav({ place }: { place: "top" | "bottom" }) {
             key={i.label}
             href={i.href}
             aria-current={i.active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold ${i.active ? "bg-white text-[#c4202f]" : "text-white/85 hover:bg-white/15"}`}
+            className={`flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold whitespace-nowrap ${i.active ? "bg-white text-[#c4202f]" : "text-white/85 hover:bg-white/15"}`}
           >
             <Icon name={i.icon} />
             {i.label}

@@ -1,13 +1,13 @@
-# Kaiwa Trainer: web luyện nói tiếng Nhật
+# Mochi Kaiwa: web luyện nói tiếng Nhật
 
 ## Mục tiêu
 Làm một web **đơn giản** bằng Next.js để một người Việt (kỹ sư IT, trình độ N3–N2) luyện **nói** tiếng Nhật theo phương pháp COPY → PASTE → EDIT → REPEAT. Người học chỉ đọc và nói theo, **không gõ, không viết bài**.
 
-Dữ liệu có sẵn trong `kaiwa_data.json`. Không cần backend, database hay đăng nhập.
+Dữ liệu có sẵn trong `kaiwa_data.json`. Không cần đăng nhập. Phần server duy nhất là API đồng bộ thiết bị (`app/api/sync`).
 
 ## Công nghệ
 - Next.js bản ổn định mới nhất, App Router, TypeScript, Tailwind CSS. Kiểm tra tài liệu của đúng phiên bản được cài trước khi viết code.
-- Static export (`output: 'export'`), chạy được bằng `npm run dev` và `npm run build`.
+- Deploy trên Vercel. Mọi trang đều dựng tĩnh, chỉ `app/api/sync` chạy động nên không dùng `output: 'export'`. Chạy được bằng `npm run dev` và `npm run build`.
 - Không thêm thư viện UI hay quản lý state nếu chưa thật sự cần.
 - Đặt dữ liệu tại `data/kaiwa_data.json`. Nếu file đang ở thư mục gốc thì chuyển vào đó.
 - File khoảng 1,7 MB: đọc ở Server Component, sinh trang tĩnh bằng `generateStaticParams`, chỉ truyền xuống client phần trang đó cần. Không import cả file vào Client Component.
@@ -110,13 +110,24 @@ Giai đoạn (không có trong JSON, khai báo trong code):
 
 ## Cài đặt và lưu tiến độ
 - Công tắc bật/tắt furigana và nghĩa tiếng Việt.
-- Lưu vào `localStorage`: ngày đã thuộc, ngày đang học (mặc định **3**), cài đặt. Đọc sau khi mount để tránh lỗi hydration.
+- Lưu vào `localStorage`: ngày đã thuộc, ngày đang học (mặc định **1**), cài đặt. Đọc sau khi mount để tránh lỗi hydration.
 - Ôn lại: đánh dấu các ngày đến hạn sau 1, 3 và 7 ngày kể từ lúc đánh dấu đã thuộc, hiện ở trang chủ.
+
+## Đồng bộ thiết bị
+- Trang `/sync`: tạo mã 16 ký tự kèm QR, máy khác quét hoặc nhập mã để vào nhóm. Không có tài khoản.
+- Dữ liệu mã hoá trên máy bằng khoá lấy từ mã (`lib/sync.ts`), server chỉ giữ bản mã hoá trong Upstash Redis, mỗi thiết bị một ô.
+- Chỉ đồng bộ tiến độ, cài đặt thì mỗi máy giữ riêng. Đổi tiến độ của một ngày phải ghi cả `edits` để gộp đúng (`lib/store.ts`).
+- Biến môi trường: `KV_REST_API_URL`, `KV_REST_API_TOKEN` (hoặc `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). Thiếu thì `npm run dev` lưu tạm trong bộ nhớ, production trả lỗi 503.
 
 ## Giao diện
 - Ưu tiên điện thoại, chữ Nhật to (tối thiểu 18px), nút dễ bấm.
 - Tối giản, có chế độ tối theo hệ thống.
 - Phân biệt màu: COPY xanh dương, PASTE xanh lá, EDIT cam, REPEAT tím.
+
+## Linh vật và lộ trình
+- Mochi (`components/Mascot.tsx`) có 9 bộ đồ khai báo ở `lib/skins.ts`: một bộ có sẵn, mỗi giai đoạn thuộc hết thì mở thêm một bộ. Trạng thái mở suy ra từ ngày đã thuộc, chỉ lưu bộ đang mặc.
+- Trang chủ hiện 140 ngày thành con đường theo từng giai đoạn (`components/Roadmap.tsx`).
+- Khoá bài (`lib/unlock.ts`): chặng sau mở khi thuộc ít nhất 2/3 chặng trước, trong một chặng phải thuộc ngày trước mới mở ngày sau, ngày đã thuộc luôn mở. Ngày đang học lấy bằng `activeDay`, không dùng thẳng `currentDay`.
 
 ## Quy tắc
 - **Không tự sửa, thêm hay dịch lại nội dung trong JSON.** Nội dung chưa được người bản xứ hiệu đính, thấy chỗ nghi sai thì liệt kê cho người dùng.

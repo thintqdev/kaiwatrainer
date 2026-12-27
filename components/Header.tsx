@@ -6,6 +6,7 @@ import { isIos } from "@/lib/ios";
 import { canTranscribe } from "@/lib/recorder";
 import { SEASONS, type Season } from "@/lib/season";
 import { isFemale, speak, useJaVoices, useSpeechFailed } from "@/lib/speech";
+import { startSync, useSync } from "@/lib/sync";
 import { Icon } from "./Icon";
 import { InstallHint } from "./InstallHint";
 import { Nav } from "./Nav";
@@ -31,6 +32,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 export function Header() {
   const { furigana, meaning, rate, voice, liveText, season } = useStore();
+  const { link, devices } = useSync();
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const voices = useJaVoices();
@@ -43,14 +45,14 @@ export function Header() {
     el.toggleAttribute("data-no-meaning", !meaning);
   }, [furigana, meaning]);
 
+  useEffect(startSync, []);
+
   return (
     <header className="noren sticky top-0 z-10 bg-beni text-white">
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-[max(1rem,env(safe-area-inset-left))] py-1.5">
-        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-bold">
-          <span lang="ja" className="mincho grid size-9 place-items-center rounded-full bg-white text-xl leading-none text-[#c4202f]" aria-hidden="true">
-            話
-          </span>
-          Kaiwa
+        <Link href="/" aria-label="Mochi Kaiwa, trang chủ" className="mr-auto shrink-0 flex min-h-11 items-center gap-2.5 text-lg font-bold">
+          <img src="/icon-192.png" alt="" width={36} height={36} className="size-9 rounded-full ring-2 ring-white" />
+          <span className="whitespace-nowrap sm:max-md:hidden">Mochi Kaiwa</span>
         </Link>
         <Nav place="top" />
         <button
@@ -68,6 +70,13 @@ export function Header() {
         <div id="settings" className="bg-card text-ink">
           <div className="mx-auto max-w-2xl space-y-1 px-4 py-3">
           <InstallHint />
+          <Link href="/sync" onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between gap-4">
+            <span>Đồng bộ thiết bị</span>
+            <span className="flex items-center gap-1 text-sm text-muted">
+              {link ? (devices.length ? `${devices.length} thiết bị` : "Đang bật") : "Chưa bật"}
+              <Icon name="chevron" className="size-4" />
+            </span>
+          </Link>
           <Toggle label="Hiện furigana" on={furigana} onChange={(v) => update({ furigana: v })} />
           <Toggle label="Hiện nghĩa tiếng Việt" on={meaning} onChange={(v) => update({ meaning: v })} />
           {/* iOS chọn ngay ở chỗ ghi âm */}

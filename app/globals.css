@@ -428,6 +428,76 @@
   .no-bar {
     scrollbar-width: none;
   }
+  /* Lời thoại của Mochi, đuôi chỉ về bên trái */
+  .bubble {
+    position: relative;
+    border-radius: 1rem;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    color: #2b2233;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    box-shadow: 0 3px 10px rgb(20 35 80 / 0.18);
+  }
+  .bubble::before {
+    content: "";
+    position: absolute;
+    bottom: 0.6rem;
+    left: -0.4rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 0.15rem;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+  .mascot {
+    overflow: visible;
+  }
+  .mascot-tail {
+    transform-origin: 84px 100px;
+    animation: wag 0.7s ease-in-out infinite alternate;
+  }
+  .mascot-paw {
+    transform-origin: 82px 94px;
+  }
+  .mascot[data-mood="hi"] .mascot-paw {
+    animation: wag 0.6s ease-in-out infinite alternate;
+  }
+  .mascot[data-mood="cheer"] {
+    animation: hop 0.6s ease-in-out infinite alternate;
+  }
+  .mascot-eyes {
+    transform-origin: 60px 48px;
+    animation: wink 4s infinite;
+  }
+  /* Chặng trên lộ trình, dày như nút bấm nổi */
+  .trail-node {
+    display: grid;
+    flex-shrink: 0;
+    align-self: flex-start;
+    place-items: center;
+    border: 3px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--muted);
+    font-weight: 700;
+    box-shadow: 0 5px 0 var(--line);
+  }
+  .trail-node[data-state] {
+    border-color: var(--node);
+    background: var(--node);
+    color: #fff;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--node) 65%, #000);
+  }
+  .trail-node[data-state="current"] {
+    border-color: #fff;
+    outline: 3px solid var(--node);
+  }
+  .trail-stop:active .trail-node {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
   .reveal {
     animation: reveal 0.2s ease-out;
   }
@@ -507,6 +577,29 @@ rt {
   }
   to {
     transform: translate(-1rem, 106vh) rotate(420deg);
+  }
+}
+@keyframes wag {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes hop {
+  to {
+    transform: translateY(-6%);
+  }
+}
+@keyframes wink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
   }
 }
 @keyframes blink {

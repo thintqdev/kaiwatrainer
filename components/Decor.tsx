@@ -45,7 +45,7 @@ export function FujiScene() {
 /** Con dấu hoa anh đào giáo viên Nhật hay đóng vào bài làm tốt. */
 export function WellDoneStamp() {
   return (
-    <svg viewBox="-60 -60 120 120" className="stamp mx-auto size-40" aria-hidden="true">
+    <svg viewBox="-60 -60 120 120" className="stamp size-36" aria-hidden="true">
       {[0, 72, 144, 216, 288].map((a) => (
         <path key={a} transform={`rotate(${a}) scale(5.4)`} d="M0 0C-6-3-5.5-9.5-1.6-10.5L0-8.8 1.6-10.5C5.5-9.5 6-3 0 0Z" fill="var(--shu)" />
       ))}

@@ -2,39 +2,62 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PHASES, phaseOf } from "@/lib/phases";
-import { dueDays, markReviewed, useStore } from "@/lib/store";
-import { DoneSeal, FujiScene } from "./Decor";
+import { phaseOf } from "@/lib/phases";
+import { useMounted } from "@/lib/season";
+import { dateKey, dueDays, markReviewed, useStore } from "@/lib/store";
+import { activeDay } from "@/lib/unlock";
+import { FujiScene } from "./Decor";
 import { Icon } from "./Icon";
+import { Mascot } from "./Mascot";
+import { Roadmap } from "./Roadmap";
 import { Ruby } from "./Ruby";
 import { StudyCalendar } from "./StudyCalendar";
+import { Wardrobe } from "./Wardrobe";
 
 export function DayList({ days }: { days: { day: number; title: string }[] }) {
   const s = useStore();
+  const today = activeDay(s);
   const title = (n: number) => days.find((d) => d.day === n)?.title ?? "";
   const learnedCount = Object.keys(s.learned).length;
   const due = dueDays(s);
-  const currentPhase = phaseOf(s.currentDay);
-  // Chưa chọn gì thì mở đúng khoảng 10 ngày đang học.
-  const [pick, setPick] = useState<{ phase: (typeof PHASES)[number]; from: number } | null>(null);
-  const phase = pick?.phase ?? currentPhase;
-  const from = pick?.from ?? s.currentDay - ((s.currentDay - 1) % 10);
+  const currentPhase = phaseOf(today);
+  const mounted = useMounted();
+  const [wardrobe, setWardrobe] = useState(false);
+  const studiedToday = mounted && s.studied.includes(dateKey(new Date()));
+  const greeting = !mounted
+    ? "Chào bạn, mình là Mochi!"
+    : due.length > 0
+      ? `Có ${due.length} ngày cần ôn nè!`
+      : studiedToday
+        ? "Hôm nay bạn luyện rồi, giỏi quá!"
+        : "Mình cùng nói tiếng Nhật nhé!";
 
   return (
     <div className="space-y-5">
       <section className="overflow-hidden rounded-3xl bg-ai text-white shadow-lg shadow-ai/25">
-        <FujiScene />
+        <div className="relative">
+          <FujiScene />
+          <div className="absolute bottom-0 left-3 flex items-end sm:left-8">
+            <button type="button" onClick={() => setWardrobe(true)} aria-label="Mở tủ đồ của Mochi" className="-mb-1 shrink-0">
+              <Mascot mood={studiedToday && due.length === 0 ? "cheer" : "hi"} className="w-28 sm:w-40" />
+            </button>
+            <p className="bubble text-balance mb-14 max-w-44 sm:mb-24">{greeting}</p>
+          </div>
+          <button type="button" onClick={() => setWardrobe(true)} className="absolute right-3 bottom-2 min-h-11 rounded-full bg-white px-4 text-sm font-semibold text-[#223d84] shadow-md sm:right-8">
+            Tủ đồ
+          </button>
+        </div>
         <div className="seigaiha px-5 pt-4 pb-5 sm:px-8">
-          <h1 className="font-semibold text-white/90">Học tiếp ngày {s.currentDay}</h1>
+          <h1 className="font-semibold text-white/90">Học tiếp ngày {today}</h1>
           <p className="mt-0.5 text-3xl leading-tight font-bold text-balance">
-            <Ruby s={title(s.currentDay)} />
+            <Ruby s={title(today)} />
           </p>
           <p className="mt-1 text-white/90">{currentPhase.name}</p>
           <div className="mt-4 grid grid-cols-[2fr_3fr] gap-3">
-            <Link href={`/day/${s.currentDay}`} className="btn bg-[#cf3f29] text-white">
+            <Link href={`/day/${today}`} className="btn bg-[#cf3f29] text-white">
               Vào học
             </Link>
-            <Link href={`/day/${s.currentDay}/practice`} className="btn bg-white text-[#223d84]">
+            <Link href={`/day/${today}/practice`} className="btn bg-white text-[#223d84]">
               <Icon name="mic" />
               Luyện nói
             </Link>
@@ -45,6 +68,8 @@ export function DayList({ days }: { days: { day: number; title: string }[] }) {
           </p>
         </div>
       </section>
+
+      {wardrobe && <Wardrobe onClose={() => setWardrobe(false)} />}
 
       <StudyCalendar />
 
@@ -74,91 +99,7 @@ export function DayList({ days }: { days: { day: number; title: string }[] }) {
         </section>
       )}
 
-      <section>
-        <h2 className="heading mb-3">Lộ trình 140 ngày</h2>
-        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Chọn giai đoạn">
-          {PHASES.map((p) => {
-            const on = p === phase;
-            const total = p.to - p.from + 1;
-            const done = days.filter((d) => d.day >= p.from && d.day <= p.to && s.learned[d.day]).length;
-            return (
-              <button
-                key={p.from}
-                type="button"
-                aria-pressed={on}
-                aria-label={`${p.name}, ngày ${p.from} đến ${p.to}, đã thuộc ${done} trên ${total}`}
-                onClick={() => setPick({ phase: p, from: p.from })}
-                className={`shippo flex flex-col items-center rounded-2xl px-2 pt-2 pb-2.5 text-white transition ${on ? "ring-3 ring-ink ring-offset-2 ring-offset-page" : "active:scale-95"}`}
-                style={{ backgroundColor: p.color }}
-              >
-                <span lang="ja" className="mincho text-3xl leading-tight font-bold">
-                  {p.kanji}
-                </span>
-                <span className="text-xs font-semibold">
-                  {p.from}–{p.to}
-                </span>
-                <progress className="bar bar-hero mt-1.5 h-1.5!" max={total} value={done} aria-hidden="true" />
-              </button>
-            );
-          })}
-        </div>
-
-        <div key={from} className="card reveal mt-4 p-3">
-          <h3 className="px-1 text-lg font-bold">{phase.name}</h3>
-          {phase.to - phase.from >= 10 && (
-            <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-label="Chọn khoảng ngày">
-              {[0, 10, 20, 30].map((n) => {
-                const f = phase.from + n;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={f === from}
-                    onClick={() => setPick({ phase, from: f })}
-                    className={`min-h-11 rounded-xl text-sm font-semibold ${f === from ? "text-white" : "bg-page text-muted"}`}
-                    style={f === from ? { backgroundColor: phase.color } : undefined}
-                  >
-                    {f}–{f + 9}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <ul className="mt-2 grid grid-cols-2 gap-2">
-            {days
-              .filter((d) => d.day >= from && d.day < from + 10)
-              .map((d) => {
-                const learned = !!s.learned[d.day];
-                const current = d.day === s.currentDay;
-                return (
-                  <li key={d.day}>
-                    <Link
-                      href={`/day/${d.day}`}
-                      prefetch={false}
-                      className={`flex h-full min-h-15 items-center gap-2 rounded-2xl px-2 py-2 ${current ? "text-white" : "bg-page"}`}
-                      style={current ? { backgroundColor: phase.color } : undefined}
-                    >
-                      {learned ? (
-                        <DoneSeal />
-                      ) : (
-                        <span
-                          className={`grid size-9 shrink-0 place-items-center rounded-full bg-card text-sm font-bold tabular-nums ${current ? "text-ink" : "text-muted"}`}
-                        >
-                          {d.day}
-                        </span>
-                      )}
-                      <span className="min-w-0 flex-1 text-sm leading-snug font-semibold">
-                        <Ruby s={d.title} />
-                        {learned && <span className="sr-only"> (ngày {d.day}, đã thuộc)</span>}
-                        {current && <span className="block text-xs font-normal">Đang học</span>}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-          </ul>
-        </div>
-      </section>
+      <Roadmap days={days} />
     </div>
   );
 }

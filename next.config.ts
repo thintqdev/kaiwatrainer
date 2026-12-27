@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  // Xuất /day/1/index.html để mở được trên mọi static host.
   trailingSlash: true,
   // Ẩn nút của Next.js vì nó đè lên nút chấm thẻ trên điện thoại.
   devIndicators: false,
