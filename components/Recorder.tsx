@@ -2,9 +2,10 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type { Comparison } from "@/lib/compare";
-import { useRecorder, type Transcript } from "@/lib/recorder";
+import { useIsIos } from "@/lib/ios";
+import { canTranscribe, useRecorder, type Transcript } from "@/lib/recorder";
 import { speak, stopSpeaking } from "@/lib/speech";
-import { useStore } from "@/lib/store";
+import { update, useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { Ruby } from "./Ruby";
 
@@ -86,8 +87,11 @@ export function Recorder({
   onDone?: () => void;
   ref?: Ref<RecorderHandle>;
 }) {
-  const { liveText } = useStore();
-  const { status, url, transcript, error, start, stop } = useRecorder(furigana, liveText, onDone);
+  const { liveText, iosText } = useStore();
+  const ios = useIsIos();
+  const canChoose = ios && canTranscribe();
+  const mode = ios ? (canChoose && iosText ? "text" : "audio") : liveText ? "both" : "audio";
+  const { status, url, transcript, error, start, stop } = useRecorder(furigana, mode, onDone);
   const audio = useRef<HTMLAudioElement>(null);
   const recording = status === "recording";
 
@@ -117,6 +121,25 @@ export function Recorder({
   const small = "btn px-2 text-[0.95rem]";
   return (
     <div className="space-y-3">
+      {canChoose && (
+        <div role="group" aria-label="Cách luyện" className="grid grid-cols-2 gap-2">
+          {[
+            { label: "Ghi âm", value: false },
+            { label: "Kiểm tra bằng chữ", value: true },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={iosText === o.value}
+              disabled={status !== "idle"}
+              onClick={() => update({ iosText: o.value })}
+              className={`min-h-11 rounded-xl border px-2 text-[0.95rem] ${iosText === o.value ? "border-shu font-bold text-shu" : "border-line text-muted"}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
       <button
         type="button"
         onClick={toggle}
@@ -124,10 +147,24 @@ export function Recorder({
         className={`btn w-full border-2 border-shu ${recording ? "bg-shu text-card" : "bg-card text-shu"}`}
       >
         {recording ? <span className="rec-dot" /> : <Icon name="mic" />}
-        {recording ? "Đang ghi, bấm để dừng" : status === "starting" ? "Đang mở micro" : url ? "Ghi âm lại" : "Ghi âm giọng mình"}
+        {mode === "text"
+          ? recording
+            ? "Đang nghe, bấm để dừng"
+            : transcript.state === "off"
+              ? "Nói để kiểm tra"
+              : "Nói lại"
+          : recording
+            ? "Đang ghi, bấm để dừng"
+            : status === "starting"
+              ? "Đang mở micro"
+              : url
+                ? "Ghi âm lại"
+                : "Ghi âm giọng mình"}
       </button>
-      {status === "idle" && !url && !error && liveText && (
-        <p className="text-sm text-muted">{TRANSCRIBE_NOTICE} Có thể tắt trong Cài đặt.</p>
+      {status === "idle" && !url && !error && mode !== "audio" && transcript.state === "off" && (
+        <p className="text-sm text-muted">
+          {TRANSCRIBE_NOTICE} {ios ? "Chọn Ghi âm nếu không muốn." : "Có thể tắt trong Cài đặt."}
+        </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-shu">
@@ -136,6 +173,12 @@ export function Recorder({
       )}
       <TranscriptView t={transcript} revealed={revealed} />
       {url && <audio ref={audio} src={url} className="hidden" />}
+      {!url && revealed && transcript.state === "done" && (
+        <button type="button" onClick={() => playModel()} className="btn w-full bg-copy-bg text-copy">
+          <Icon name="sound" />
+          Nghe mẫu
+        </button>
+      )}
       {url && revealed && (
         <div className="reveal grid grid-cols-3 gap-2">
           <button type="button" onClick={() => playModel()} className={`${small} bg-copy-bg text-copy`}>

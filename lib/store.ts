@@ -25,10 +25,11 @@ export type State = {
   season: Season | null; // null là theo tháng hiện tại
   studied: string[]; // các ngày có luyện, dạng 2026-12-26
   liveText: boolean; // vừa ghi âm vừa chuyển giọng nói thành chữ
+  iosText: boolean; // trên iOS: true là chỉ ra chữ, false là chỉ ghi âm
 };
 
 const KEY = "kaiwa:v1";
-const DEFAULT: State = { learned: {}, currentDay: 3, furigana: true, meaning: true, rate: 0.85, voice: null, liveText: true, season: null, studied: [] };
+const DEFAULT: State = { learned: {}, currentDay: 3, furigana: true, meaning: true, rate: 0.85, voice: null, liveText: true, iosText: false, season: null, studied: [] };
 
 const isDay = (n: unknown): n is number =>
   Number.isInteger(n) && (n as number) >= 1 && (n as number) <= TOTAL_DAYS;
@@ -52,6 +53,7 @@ function parse(raw: string | null): State {
       rate: RATES.includes(v.rate) ? v.rate : DEFAULT.rate,
       voice: typeof v.voice === "string" ? v.voice : null,
       liveText: v.liveText !== false,
+      iosText: v.iosText === true,
       season: ["spring", "summer", "autumn", "winter"].includes(v.season) ? v.season : null,
       // Bản cũ chưa có lịch học thì lấy từ những ngày đã đánh dấu thuộc
       studied: Array.isArray(v.studied)

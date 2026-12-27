@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isIos } from "@/lib/ios";
 import { canTranscribe } from "@/lib/recorder";
 import { SEASONS, type Season } from "@/lib/season";
 import { isFemale, speak, useJaVoices, useSpeechFailed } from "@/lib/speech";
@@ -69,7 +70,8 @@ export function Header() {
           <InstallHint />
           <Toggle label="Hiện furigana" on={furigana} onChange={(v) => update({ furigana: v })} />
           <Toggle label="Hiện nghĩa tiếng Việt" on={meaning} onChange={(v) => update({ meaning: v })} />
-          {canTranscribe() && (
+          {/* iOS chọn ngay ở chỗ ghi âm */}
+          {canTranscribe() && !isIos() && (
             <div>
               <Toggle label="Hiện chữ khi ghi âm" on={liveText} onChange={(v) => update({ liveText: v })} />
               <p className="text-sm text-muted">{TRANSCRIBE_NOTICE}</p>
