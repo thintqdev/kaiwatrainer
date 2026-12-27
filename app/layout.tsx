@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Zen_Maru_Gothic } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/Header";
 import { Nav } from "@/components/Nav";
 import { Scenery } from "@/components/Scenery";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="mx-auto max-w-2xl px-4 pt-7 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-12">{children}</main>
         <Nav place="bottom" />
+        <Analytics />
       </body>
     </html>
   );
