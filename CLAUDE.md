@@ -83,6 +83,7 @@ Thẻ chứa tiếng Nhật đặt `lang="ja"`, `line-height` đủ rộng để
 2. **`/day/[day]`**: hai mẫu câu với các khối COPY, ba cách nói, PASTE, ví dụ, EDIT, REPEAT. Có nút ngày trước, ngày sau và đánh dấu đã thuộc.
 3. **`/day/[day]/practice`**: luyện phản xạ từng thẻ.
 4. **`/phrases`**: hai phụ lục, lọc theo nhóm.
+5. **`/stamps`**: sổ dấu, gồm con dấu của 140 ngày và dấu thưởng chuỗi ngày học liền.
 
 Giai đoạn (không có trong JSON, khai báo trong code):
 
@@ -121,12 +122,15 @@ Giai đoạn (không có trong JSON, khai báo trong code):
 
 ## Giao diện
 - Ưu tiên điện thoại, chữ Nhật to (tối thiểu 18px), nút dễ bấm.
-- Tối giản, có chế độ tối theo hệ thống.
+- Chủ đề "Tuyến tàu Mochi", theo kiểu sưu tầm con dấu ở ga tàu Nhật: mỗi giai đoạn là một tuyến có màu riêng (`lib/phases.ts`), mỗi ngày là một ga, thuộc bài thì đóng dấu.
+- Nhiều màu nhưng phẳng, không đổ bóng. Vàng `--kin` dành cho toa tàu, sổ dấu và nút chính. Có chế độ tối theo hệ thống.
+- Dela Gothic One (class `display`, `heading`) chỉ dùng cho tiêu đề và con số. Chữ Hán nhỏ dùng `font-ja` cho khỏi bết.
 - Phân biệt màu: COPY xanh dương, PASTE xanh lá, EDIT cam, REPEAT tím.
 
 ## Linh vật và lộ trình
 - Mochi (`components/Mascot.tsx`) có 9 bộ đồ khai báo ở `lib/skins.ts`: một bộ có sẵn, mỗi giai đoạn thuộc hết thì mở thêm một bộ. Trạng thái mở suy ra từ ngày đã thuộc, chỉ lưu bộ đang mặc.
-- Trang chủ hiện 140 ngày thành con đường theo từng giai đoạn (`components/Roadmap.tsx`).
+- Trang chủ hiện 140 ngày thành đường ray theo từng giai đoạn (`components/Roadmap.tsx`), cảnh ngoài cửa sổ tàu đổi theo mùa (`components/TrainWindow.tsx`).
+- Con dấu (`components/Stamp.tsx`, `lib/stamps.ts`): hình và khung của mỗi ngày là cố định, đổi là làm khác sổ của người học. Ôn đủ 3 lần thì thành dấu vàng. Tất cả suy ra từ `learned` và `studied`, không lưu thêm.
 - Khoá bài (`lib/unlock.ts`): chặng sau mở khi thuộc ít nhất 2/3 chặng trước, trong một chặng phải thuộc ngày trước mới mở ngày sau, ngày đã thuộc luôn mở. Ngày đang học lấy bằng `activeDay`, không dùng thẳng `currentDay`.
 
 ## Quy tắc

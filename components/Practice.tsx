@@ -77,7 +77,7 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
             <Mascot mood="cheer" className="w-32" />
             <WellDoneStamp />
           </div>
-          <h2 className="mt-4 text-2xl font-bold">Xong lượt này</h2>
+          <h2 className="heading mt-4 text-2xl!">Xong lượt này</h2>
           <p className="mt-1 text-muted">
             Nói được ngay {cards.length - missed.length}/{cards.length} câu.
           </p>
@@ -105,23 +105,32 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-center gap-3">
-        <progress className="bar bar-repeat flex-1" max={cards.length} value={done} aria-label="Số thẻ đã nói được" />
-        <p className="text-sm font-semibold text-muted tabular-nums">
+        {/* Tàu chạy dần tới ga cuối theo số câu nói được */}
+        <div className="relative flex-1 pr-9">
+          <progress className="bar bar-repeat" max={cards.length} value={done} aria-label="Số thẻ đã nói được" />
+          <svg viewBox="0 0 44 28" className="absolute -top-2.5 w-11 transition-[left] duration-500" style={{ left: `calc(${done / cards.length} * (100% - 2.75rem))` }} aria-hidden="true">
+            <rect x="1" y="2" width="42" height="21" rx="7" fill="var(--kin)" />
+            <path d="M6 7h8v7H6zM18 7h8v7h-8zM30 7h6q2 0 2 2v5h-8z" fill="var(--kon)" />
+            <circle cx="12" cy="24" r="3.5" fill="var(--repeat)" />
+            <circle cx="32" cy="24" r="3.5" fill="var(--repeat)" />
+          </svg>
+        </div>
+        <p className="display text-sm">
           {done}/{cards.length}
         </p>
       </div>
 
       <div key={`card-${turn}`} className="flip flex min-h-72 flex-1 sm:max-h-112" data-flipped={flipped || undefined} aria-live="polite">
         <div className="flip-inner w-full">
-          <div className="flip-face card" aria-hidden={flipped}>
-            <p className="shippo bg-repeat px-4 py-2 font-semibold text-card">{card.kind}</p>
+          <div className="flip-face card bg-repeat! text-card" aria-hidden={flipped}>
+            <p className="mx-auto mt-4 rounded-full bg-card px-4 py-1 text-sm font-bold text-repeat">{card.kind}</p>
             <div className="flex flex-1 flex-col justify-center px-5 py-4">
               <p className="text-2xl leading-snug font-bold text-balance">
                 <Ruby s={card.vi} />
               </p>
               <div className="mt-5 flex items-end gap-3">
-                <Mascot className="w-18" />
-                <p className="text-muted">Nói thành tiếng bằng tiếng Nhật rồi mới lật. Ghi âm nếu muốn so với câu mẫu.</p>
+                <Mascot className="w-20" />
+                <p className="flex-1 pb-1 text-left text-[0.95rem]">Nói thành tiếng bằng tiếng Nhật rồi mới lật. Ghi âm nếu muốn so với câu mẫu.</p>
               </div>
             </div>
           </div>
@@ -129,7 +138,7 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
           <div className="flip-face flip-back card" aria-hidden={!flipped}>
             {flipped && (
               <>
-                <p className="shippo bg-shu px-4 py-2 font-semibold text-card">Đáp án</p>
+                <p className="mx-auto mt-4 rounded-full bg-paste px-4 py-1 text-sm font-bold text-card">Đáp án</p>
                 <div className="flex flex-1 flex-col items-center justify-center px-5 py-4">
                   <p lang="ja" className="ja ja-big">
                     <Ruby s={card.furigana} />
@@ -160,7 +169,7 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
 
       {flipped ? (
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => answer(false)} className="btn btn-lg bg-edit-bg text-edit">
+          <button type="button" onClick={() => answer(false)} className="btn btn-lg bg-edit text-card">
             Chưa được
           </button>
           <button type="button" onClick={() => answer(true)} className="btn btn-lg bg-paste text-card">
@@ -168,7 +177,7 @@ export function Practice({ day, cards }: { day: number; cards: Card[] }) {
           </button>
         </div>
       ) : (
-        <button type="button" onClick={flip} className="btn btn-lg w-full bg-repeat text-card">
+        <button type="button" onClick={flip} className="btn btn-lg w-full bg-kin text-kon">
           Lật xem tiếng Nhật
         </button>
       )}

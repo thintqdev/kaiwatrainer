@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PHASES } from "@/lib/phases";
 import { useMounted } from "@/lib/season";
 import { dateKey, useStore } from "@/lib/store";
-import { DoneSeal } from "./Decor";
+import { PawSeal } from "./Decor";
 import { Icon } from "./Icon";
 
 const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -23,7 +24,7 @@ function Cell({ date, today, done }: { date: Date; today: Date; done: boolean })
   return (
     <span className="grid h-10 place-items-center">
       {done ? (
-        <DoneSeal />
+        <PawSeal color={PHASES[date.getDate() % PHASES.length].color} />
       ) : (
         <span className={`grid size-9 place-items-center rounded-full text-sm tabular-nums ${isToday ? "border-2 border-dashed border-shu font-bold text-shu" : "text-muted"}`}>
           {date.getDate()}
@@ -45,7 +46,7 @@ function Weekdays() {
   ));
 }
 
-/** Thẻ đóng dấu: mỗi ngày có luyện được một con dấu đỏ, như thẻ điểm danh của học sinh Nhật. */
+/** Thẻ điểm danh: mỗi ngày có luyện được Mochi đóng một dấu chân. */
 export function StudyCalendar() {
   const mounted = useMounted();
   const { studied: list } = useStore();
@@ -58,9 +59,9 @@ export function StudyCalendar() {
   const streak = streakOf(studied, today);
   return (
     <section className="card p-3">
-      <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center justify-between px-1">
-        <span className="font-bold">{streak > 0 ? `Học liền ${streak} ngày` : "Hôm nay đóng dấu nào"}</span>
-        <span className="flex items-center gap-1 text-sm font-semibold text-shu">
+      <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center justify-between gap-2 px-1 text-left">
+        <span className="heading text-lg!">{streak > 0 ? `Học liền ${streak} ngày` : "Điểm danh nào"}</span>
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-shu">
           Cả tháng
           <Icon name="chevron" className="size-4" />
         </span>
@@ -99,7 +100,7 @@ function Month({ studied, today, onClose }: { studied: Set<string>; today: Date;
             <Icon name="back" />
           </button>
           <div className="text-center">
-            <h2 className="text-lg font-bold">
+            <h2 className="heading">
               Tháng {first.getMonth() + 1}/{first.getFullYear()}
             </h2>
             <p className="text-sm text-muted">Đã học {dates.filter((d) => studied.has(dateKey(d))).length} ngày</p>

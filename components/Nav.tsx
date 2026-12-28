@@ -12,10 +12,11 @@ export function Nav({ place }: { place: "top" | "bottom" }) {
   const currentDay = activeDay(useStore());
   const practicing = path.includes("/practice");
   const items = [
-    { href: "/", label: "Trang chủ", icon: "home", active: path === "/", tone: "bg-shu" },
-    { href: `/day/${currentDay}`, label: "Bài học", icon: "book", active: path.startsWith("/day/") && !practicing, tone: "bg-copy" },
-    { href: `/day/${currentDay}/practice`, label: "Luyện nói", icon: "mic", active: practicing, tone: "bg-repeat" },
-    { href: "/phrases", label: "Câu hay", icon: "chat", active: path.startsWith("/phrases"), tone: "bg-paste" },
+    { href: "/", label: "Trang chủ", icon: "home", active: path === "/", tone: "tone-shu" },
+    { href: `/day/${currentDay}`, label: "Bài học", icon: "book", active: path.startsWith("/day/") && !practicing, tone: "tone-copy" },
+    { href: `/day/${currentDay}/practice`, label: "Luyện nói", icon: "mic", active: practicing, tone: "tone-repeat" },
+    { href: "/stamps", label: "Sổ dấu", icon: "stamp", active: path === "/stamps", tone: "tone-edit" },
+    { href: "/phrases", label: "Câu hay", icon: "chat", active: path.startsWith("/phrases"), tone: "tone-teal" },
   ] as const;
 
   if (place === "top") {
@@ -26,7 +27,7 @@ export function Nav({ place }: { place: "top" | "bottom" }) {
             key={i.label}
             href={i.href}
             aria-current={i.active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold whitespace-nowrap ${i.active ? "bg-white text-[#c4202f]" : "text-white/85 hover:bg-white/15"}`}
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.95rem] font-semibold whitespace-nowrap ${i.tone} ${i.active ? "bg-(--tone) text-card" : "hover:bg-page"}`}
           >
             <Icon name={i.icon} />
             {i.label}
@@ -37,15 +38,15 @@ export function Nav({ place }: { place: "top" | "bottom" }) {
   }
   return (
     <nav aria-label="Menu chính" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] sm:hidden">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {items.map((i) => (
           <Link
             key={i.label}
             href={i.href}
             aria-current={i.active ? "page" : undefined}
-            className={`flex h-17 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${i.active ? "text-ink" : "text-muted"}`}
+            className={`flex h-17 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${i.tone} ${i.active ? "text-(--tone)" : "text-muted"}`}
           >
-            <span className={`grid h-8 w-14 place-items-center rounded-full ${i.active ? `${i.tone} text-card` : ""}`}>
+            <span className={`grid h-8 w-12 place-items-center rounded-full ${i.active ? "bg-(--tone) text-card" : "text-(--tone)"}`}>
               <Icon name={i.icon} />
             </span>
             {i.label}

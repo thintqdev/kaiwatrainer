@@ -16,7 +16,7 @@ export function PhraseList({ appendices }: { appendices: Appendix[] }) {
 
   return (
     <div className="space-y-3">
-      <div className="card grid grid-cols-2 gap-1 p-1">
+      <div className="card grid grid-cols-2 gap-1 rounded-[1.75rem]! p-1">
         {appendices.map((a, i) => (
           <button
             key={a.id}
@@ -26,7 +26,7 @@ export function PhraseList({ appendices }: { appendices: Appendix[] }) {
               setTab(i);
               setGroup(0);
             }}
-            className={`btn text-sm ${i === tab ? "bg-ai text-white" : "text-muted"}`}
+            className={`btn text-sm ${i === tab ? "bg-kon text-white dark:bg-kin dark:text-kon" : "text-muted"}`}
           >
             <Ruby s={a.title} />
           </button>
@@ -50,7 +50,7 @@ export function PhraseList({ appendices }: { appendices: Appendix[] }) {
         ))}
       </div>
       <section key={shown.title} className="card tone-copy reveal overflow-hidden">
-        <h2 className="shippo px-4 py-3 text-lg font-bold text-white sm:px-6" style={{ backgroundColor: color(group) }}>
+        <h2 className="heading px-4 py-3 text-lg! text-white sm:px-6" style={{ backgroundColor: color(group) }}>
           <Ruby s={shown.title} />
         </h2>
         <div className="rows px-4 pb-4 sm:px-6">

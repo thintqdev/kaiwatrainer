@@ -1,152 +1,121 @@
 @import "tailwindcss";
 
+/* Tuyến tàu Mochi: nền trời nhạt theo mùa, thẻ trắng, vàng của toa tàu, mỗi chặng một màu tuyến (lib/phases.ts) */
 :root {
   color-scheme: light dark;
-  --page: #faf0f1;
+  --page: #e4f1fc;
   --card: #ffffff;
-  --ink: #2b2233;
-  --muted: #6a5d70;
-  --line: #ebdde1;
-  --ai: #2a4a9c;
-  --beni: #c4202f;
-  --shu: #c23f2a;
-  --copy: #2450b0;
-  --copy-bg: #e8eefb;
-  --paste: #467026;
-  --paste-bg: #ecf4e2;
-  --edit: #ad4f0c;
-  --edit-bg: #fdeedd;
-  --repeat: #7347a8;
-  --repeat-bg: #f2eafa;
-  --sakura: #b03a62;
-  --sakura-bg: #fde6ed;
-  --teal: #11706a;
-  --teal-bg: #dff2f0;
-  /* Nền cả trang */
-  --snowflake: #9db7d4;
-  --bg-top: #fde3e1;
-  --bg-mid: #fff6f2;
-  --bg-sun: #f6b3a9;
-  --bg-cloud: #ffffffb3;
-  --bg-hill-far: #f6d9dc;
-  --bg-hill: #efc8cf;
-  --bg-torii: #dd6a5c;
-  --bg-sea: #e7b9c4;
-  --bg-sea-line: #f8dfe4;
-  /* Tranh ở trang chủ */
-  --sky: #fbd9d5;
-  --cloud: #fff1ee;
-  --sun: #dc4630;
-  --fuji: #5674c4;
+  --ink: #1c2350;
+  --muted: #545c85;
+  --line: #d3dcec;
+  --kin: #ffcd2e;
+  --kon: #1c2350;
+  --slot: #f3f6fc;
+  --slot-line: #aab5d2;
+  --shu: #cf3127;
+  --copy: #1664c4;
+  --copy-bg: #e0edfd;
+  --paste: #1c7739;
+  --paste-bg: #dcf4e1;
+  --edit: #b34d05;
+  --edit-bg: #ffead3;
+  --repeat: #7343c6;
+  --repeat-bg: #ece4fd;
+  --sakura: #bd2c70;
+  --sakura-bg: #fde3ee;
+  --teal: #0a7375;
+  --teal-bg: #d6f3f0;
+  /* Cảnh ngoài cửa sổ tàu */
+  --sky: #b9e2fa;
+  --cloud: #ffffff;
+  --sun: #ff6b4a;
+  --fuji: #5c86d8;
   --snow: #ffffff;
-  --branch: #6d4437;
-  --blossom: #f08fae;
+  --hill-far: #a5d9a0;
+  --hill: #63b96f;
+  --tree: #f58bb0;
+  --trunk: #8f5a3c;
+  --blossom: #f58bb0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #121327;
-    --card: #1c1e39;
-    --ink: #f0ebf3;
-    --muted: #b0a9c2;
-    --line: #34365a;
-    --ai: #2a4488;
-    --beni: #a11d2b;
-    --shu: #ff8a73;
-    --copy: #9ab8ff;
-    --copy-bg: #232e5c;
-    --paste: #a5d57c;
-    --paste-bg: #25361f;
-    --edit: #ffb679;
-    --edit-bg: #40291a;
-    --repeat: #cfaeff;
-    --repeat-bg: #35275a;
-    --sakura: #ff9dbb;
-    --sakura-bg: #47223a;
-    --teal: #7bd6cd;
-    --teal-bg: #173b41;
-    --snowflake: #dfe8f7;
-    --bg-top: #0f1026;
-    --bg-mid: #1a1938;
-    --bg-sun: #282650;
-    --bg-cloud: #2a2a5280;
-    --bg-hill-far: #20204a;
-    --bg-hill: #191a3e;
-    --bg-torii: #7d2f3c;
-    --bg-sea: #171c44;
-    --bg-sea-line: #2d3670;
-    --sky: #1a1c42;
-    --cloud: #2d3166;
-    --sun: #f6dfa0;
-    --fuji: #3c4f9b;
+    --page: #10132c;
+    --card: #1d2148;
+    --ink: #eff1ff;
+    --muted: #abb3da;
+    --line: #363d6e;
+    --slot: #171a3a;
+    --slot-line: #5a639b;
+    --shu: #ff8f7d;
+    --copy: #8fc0ff;
+    --copy-bg: #20376a;
+    --paste: #86dc9b;
+    --paste-bg: #1b4232;
+    --edit: #ffb573;
+    --edit-bg: #4a2f22;
+    --repeat: #c9adff;
+    --repeat-bg: #392c6b;
+    --sakura: #ff9fc4;
+    --sakura-bg: #4d2347;
+    --teal: #74dcd6;
+    --teal-bg: #174349;
+    --sky: #232a63;
+    --cloud: #3a438a;
+    --sun: #ffe08a;
+    --fuji: #4a5fb5;
     --snow: #dfe5fb;
-    --branch: #8a6358;
-    --blossom: #e2839f;
+    --hill-far: #2c4a6b;
+    --hill: #1f3a55;
+    --tree: #b8608a;
   }
 }
 
-/* Mùa: đổi màu trời, đồi, biển và loài hoa (xuân anh đào, hè bìm bìm, thu cúc, đông mơ) */
+/* Mùa: đổi màu nền trang, đồi và cây ngoài cửa sổ */
+[data-season="spring"] {
+  --page: #fdecf3;
+}
 [data-season="summer"] {
-  --blossom: #4f86d6;
+  --tree: #2f9b57;
 }
 [data-season="autumn"] {
-  --blossom: #e58a35;
+  --page: #fdf0dc;
+  --sky: #ffe2b0;
+  --hill-far: #f0c674;
+  --hill: #d99a45;
+  --tree: #d9502f;
 }
 [data-season="winter"] {
-  --blossom: #dd4f74;
-}
-@media (prefers-color-scheme: light) {
-  [data-season="summer"] {
-    --page: #e9f4fa;
-    --bg-top: #cfe9f7;
-    --bg-mid: #f3fafd;
-    --bg-hill-far: #cfe6d6;
-    --bg-hill: #b3d6bf;
-    --bg-sea: #9fcbe6;
-    --bg-sea-line: #d6ecf8;
-    --sky: #c9e7f6;
-    --cloud: #f4fbff;
-  }
-  [data-season="autumn"] {
-    --page: #fbf0e4;
-    --bg-top: #fde2c4;
-    --bg-mid: #fff8ef;
-    --bg-hill-far: #f4d2ab;
-    --bg-hill: #e9b98a;
-    --bg-sea: #e2b595;
-    --bg-sea-line: #f7dfc9;
-    --sky: #fbdcb8;
-    --cloud: #fff3e4;
-  }
-  [data-season="winter"] {
-    --page: #ecf1f8;
-    --bg-top: #d5e2f0;
-    --bg-mid: #f5f9fd;
-    --bg-hill-far: #e6eef7;
-    --bg-hill: #d3dfec;
-    --bg-sea: #b4c8de;
-    --bg-sea-line: #dfe9f4;
-    --sky: #d3e2f1;
-    --cloud: #f6faff;
-  }
+  --sky: #a8cbf0;
+  --hill-far: #d3e1f4;
+  --hill: #f4f8fe;
+  --tree: #6fa08c;
 }
 @media (prefers-color-scheme: dark) {
+  [data-season] {
+    --page: #10132c;
+    --sky: #232a63;
+  }
   [data-season="summer"] {
-    --blossom: #7fa8ea;
+    --tree: #2b7a5c;
   }
   [data-season="autumn"] {
-    --blossom: #e59a55;
+    --hill-far: #5a4668;
+    --hill: #46324f;
+    --tree: #b8553f;
   }
   [data-season="winter"] {
-    --blossom: #e8718f;
+    --hill-far: #5f6da6;
+    --hill: #8492c4;
+    --tree: #3f6b70;
   }
 }
 
 @theme inline {
   --color-page: var(--page);
-  --color-ai: var(--ai);
+  --color-kin: var(--kin);
+  --color-kon: var(--kon);
   --color-shu: var(--shu);
-  --color-beni: var(--beni);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -159,6 +128,7 @@
   --color-edit-bg: var(--edit-bg);
   --color-repeat: var(--repeat);
   --color-repeat-bg: var(--repeat-bg);
+  --font-ja: var(--font-ja), "Hiragino Maru Gothic ProN", sans-serif;
   --font-sans: var(--font-vi), var(--font-ja), system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
 }
 
@@ -174,9 +144,14 @@
 
 @layer components {
   .card {
-    border-radius: 1.25rem;
+    border-radius: 1.5rem;
     background: var(--card);
-    box-shadow: 0 1px 2px rgb(20 35 80 / 0.06), 0 6px 20px rgb(20 35 80 / 0.05);
+  }
+  /* Chữ poster đậm, chỉ dùng cho tiêu đề và con số */
+  .display {
+    font-family: var(--font-display), var(--font-vi), var(--font-ja), sans-serif;
+    font-weight: 400;
+    word-spacing: 0.12em;
   }
   /* Màu của khối, nút loa bên trong tự lấy theo */
   .tone-copy {
@@ -203,91 +178,33 @@
     --tone: var(--teal);
     --tone-bg: var(--teal-bg);
   }
-  .mincho {
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  .tone-shu {
+    --tone: var(--shu);
+    --tone-bg: var(--edit-bg);
   }
   .heading {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
+    font-family: var(--font-display), var(--font-vi), sans-serif;
     font-size: 1.375rem;
-    font-weight: 700;
+    font-weight: 400;
+    word-spacing: 0.12em;
+    line-height: 1.4;
   }
-  .heading::before {
-    content: "";
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 50%;
-    background: var(--shu);
+  /* Vạch màu của các tuyến, chạy dọc đáy đầu trang như sọc trên thân tàu */
+  .livery {
+    height: 0.375rem;
   }
-  /* 七宝: các vòng tròn lồng nhau */
-  .shippo {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='1.2'%3E%3Ccircle r='16'/%3E%3Ccircle cx='32' r='16'/%3E%3Ccircle cy='32' r='16'/%3E%3Ccircle cx='32' cy='32' r='16'/%3E%3Ccircle cx='16' cy='16' r='16'/%3E%3C/svg%3E");
+  /* Cảnh trôi qua cửa sổ: hai nửa giống nhau nên nối liền không thấy vết */
+  .drift {
+    animation: drift linear infinite;
   }
-  /* 青海波: sóng biển, màu nền trùng --ai */
-  .seigaiha {
-    background-image: linear-gradient(rgb(42 70 146 / 0.55), rgb(42 70 146 / 0.92) 45%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' fill='%232a4692' stroke='%238ba6ea' stroke-width='1.6'%3E%3Cdefs%3E%3Cg id='w'%3E%3Ccircle r='19'/%3E%3Ccircle r='13'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23w'/%3E%3Cuse href='%23w' x='40'/%3E%3Cuse href='%23w' x='20' y='10'/%3E%3Cuse href='%23w' y='20'/%3E%3Cuse href='%23w' x='40' y='20'/%3E%3Cuse href='%23w' x='20' y='30'/%3E%3C/svg%3E");
+  .flake {
+    animation: flake linear infinite;
   }
-  /* 紅白幕: rèm sọc đỏ trắng rủ dưới đầu trang */
-  .noren::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 0.75rem;
-    pointer-events: none;
-    background: repeating-linear-gradient(90deg, var(--beni) 0 2rem, #fff 2rem 4rem);
-    box-shadow: 0 3px 8px rgb(80 10 20 / 0.22);
-  }
-  .scenery {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    background: linear-gradient(var(--bg-top), var(--bg-mid) 60%);
-  }
-  .scenery-sun {
-    position: absolute;
-    top: 14%;
-    left: 50%;
-    width: clamp(18rem, 42vw, 34rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--bg-sun);
-    translate: -50% 0;
-  }
-  .scenery-torii {
-    position: absolute;
-    right: 4%;
-    bottom: 5.5rem;
-    width: clamp(10rem, 17vw, 17rem);
-    opacity: 0.35;
-  }
-  @media (width >= 64rem) {
-    .scenery-torii {
-      opacity: 1;
-    }
-    .scenery-sun {
-      top: 7.5rem;
-      left: 12%;
-      width: 15rem;
-      background: var(--sun);
-      opacity: 0.85;
-    }
-  }
-  /* Sóng seigaiha tô bằng hai biến màu nên tự đổi theo chế độ tối */
-  .scenery-sea {
-    position: absolute;
-    inset: auto 0 0;
-    height: 8.5rem;
-    background: var(--bg-sea);
-  }
-  .scenery-sea::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--bg-sea-line);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 40 20' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M3.5 0.5A19 19 0 0 1 4.4 -0.9M35.6 -0.9A19 19 0 0 1 36.5 0.5M9.4 2.5A13 13 0 0 1 12.9 -0.9M27.1 -0.9A13 13 0 0 1 30.6 2.5M14.1 6.3A7 7 0 0 1 25.9 6.3M-1.0 1.0A19 19 0 0 1 16.5 10.5M-0.9 7.0A13 13 0 0 1 10.6 12.5M-1.0 13.1A7 7 0 0 1 5.9 16.3M23.5 10.5A19 19 0 0 1 41.0 1.0M29.4 12.5A13 13 0 0 1 40.9 7.0M34.1 16.3A7 7 0 0 1 41.0 13.1M3.4 20.8A19 19 0 0 1 36.6 20.8M10.6 21.0A13 13 0 0 1 29.4 21.0'/%3E%3C/svg%3E");
+  /* Vé có khuyết tròn ở hai mép, chỗ xé cuống */
+  .ticket {
+    --cut: 6.5rem;
+    mask: radial-gradient(circle 0.55rem at calc(100% - var(--cut)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 0.55rem at calc(100% - var(--cut)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
   }
   /* Thẻ luyện lật 3D như thẻ giấy */
   .flip {
@@ -312,15 +229,16 @@
   .flip-back {
     transform: rotateY(180deg);
   }
-  .falling {
-    position: absolute;
-    top: -2rem;
-    /* Rơi một lượt rồi dừng, để trang mở lâu không tốn pin */
-    animation: fall linear 1 forwards;
-  }
   .stamp {
     rotate: -8deg;
-    animation: stamp 0.3s ease-out;
+    animation: slam 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  /* Con dấu rơi xuống giấy, giấy nhún theo */
+  .stamp-drop {
+    animation: slam 0.5s 0.25s cubic-bezier(0.3, 1.1, 0.4, 1) both;
+  }
+  .stamp-paper {
+    animation: thud 0.3s 0.5s ease-out;
   }
   .bubble-mine {
     --tone-bg: var(--card);
@@ -408,14 +326,14 @@
     max-height: 90dvh;
     margin: 0 auto;
     overflow-y: auto;
-    border-radius: 1.5rem 1.5rem 0 0;
+    border-radius: 1.75rem 1.75rem 0 0;
     background: var(--card);
     color: var(--ink);
     text-align: left;
     animation: reveal 0.2s ease-out;
   }
   .sheet::backdrop {
-    background: rgb(18 19 39 / 0.55);
+    background: rgb(16 19 44 / 0.6);
   }
   .rec-dot {
     width: 0.75rem;
@@ -434,11 +352,10 @@
     border-radius: 1rem;
     background: #fff;
     padding: 0.5rem 0.75rem;
-    color: #2b2233;
+    color: var(--kon);
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.35;
-    box-shadow: 0 3px 10px rgb(20 35 80 / 0.18);
   }
   .bubble::before {
     content: "";
@@ -471,32 +388,16 @@
     transform-origin: 60px 48px;
     animation: wink 4s infinite;
   }
-  /* Chặng trên lộ trình, dày như nút bấm nổi */
-  .trail-node {
+  /* Ga trên tuyến */
+  .stop {
     display: grid;
-    flex-shrink: 0;
-    align-self: flex-start;
     place-items: center;
-    border: 3px solid var(--line);
-    border-radius: 50%;
-    background: var(--card);
-    color: var(--muted);
-    font-weight: 700;
-    box-shadow: 0 5px 0 var(--line);
+    transition: transform 0.15s;
   }
-  .trail-node[data-state] {
-    border-color: var(--node);
-    background: var(--node);
-    color: #fff;
-    box-shadow: 0 5px 0 color-mix(in srgb, var(--node) 65%, #000);
-  }
-  .trail-node[data-state="current"] {
-    border-color: #fff;
-    outline: 3px solid var(--node);
-  }
-  .trail-stop:active .trail-node {
-    transform: translateY(4px);
-    box-shadow: none;
+  a.stop:active,
+  a:active > .stop,
+  button:active > .stop {
+    transform: scale(0.93);
   }
   .reveal {
     animation: reveal 0.2s ease-out;
@@ -519,7 +420,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.875rem;
+    border-radius: 1.5rem;
     padding: 0.5rem 1rem;
     font-weight: 600;
     text-align: center;
@@ -551,8 +452,12 @@
     background: var(--fill);
   }
   .bar-hero {
-    --track: rgb(255 255 255 / 0.22);
+    --track: rgb(255 255 255 / 0.3);
     --fill: #fff;
+  }
+  .bar-kon {
+    --track: #fff3c4;
+    --fill: var(--kon);
   }
   .bar-repeat {
     --fill: var(--repeat);
@@ -571,12 +476,17 @@ rt {
   display: none;
 }
 
-@keyframes fall {
-  50% {
-    transform: translate(3.5rem, 52vh) rotate(200deg);
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes flake {
+  from {
+    transform: translate(2rem, -1.5rem) rotate(0);
   }
   to {
-    transform: translate(-1rem, 106vh) rotate(420deg);
+    transform: translate(-5rem, 15rem) rotate(300deg);
   }
 }
 @keyframes wag {
@@ -607,10 +517,19 @@ rt {
     opacity: 0.35;
   }
 }
-@keyframes stamp {
+@keyframes slam {
   from {
     opacity: 0;
-    transform: scale(1.6);
+    transform: translateY(-3rem) scale(2.2) rotate(14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92);
+  }
+}
+@keyframes thud {
+  40% {
+    transform: translateY(5px) scale(0.985);
   }
 }
 @keyframes reveal {

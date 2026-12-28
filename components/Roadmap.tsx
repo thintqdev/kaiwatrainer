@@ -5,20 +5,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PHASES, phaseOf } from "@/lib/phases";
 import { skinOfPhase } from "@/lib/skins";
+import { isGold, shapeOf } from "@/lib/stamps";
 import { isDue, useStore } from "@/lib/store";
 import { activeDay, blockerOf, isDayOpen, learnedIn, neededIn } from "@/lib/unlock";
 import { Icon } from "./Icon";
 import { Mascot } from "./Mascot";
 import { Ruby } from "./Ruby";
+import { Stamp, StampSlot } from "./Stamp";
 
 type DayInfo = { day: number; title: string };
 
-/** Vị trí ngang (%) của từng chặng, lặp lại thành đường uốn lượn. */
-const WAVE = [14, 32, 68, 86, 68, 32];
-const ROW = 92;
-const NODE = 60;
-/** Chỗ trống phía trên ngày đang học để Mochi đứng. */
-const MASCOT_ROOM = 62;
+/** Mỗi hàng ba ga, hàng lẻ chạy ngược lại nên đường ray nối thành hình rắn. */
+const COLUMNS = [100 / 6, 50, 500 / 6];
+const ROW = 152;
+const NODE = 76;
+
+const place = (i: number) => {
+  const row = Math.floor(i / 3);
+  return { x: COLUMNS[row % 2 ? 2 - (i % 3) : i % 3], y: row * ROW + NODE / 2 };
+};
 
 type Point = { x: number; y: number };
 
@@ -42,18 +47,7 @@ function hopFrames(points: Point[]): Keyframe[] {
   return frames;
 }
 
-function Torii({ done }: { done: boolean }) {
-  return (
-    <svg viewBox="0 0 80 64" className={`w-20 ${done ? "text-shu" : "text-muted"}`} fill="currentColor" aria-hidden="true">
-      <path d="M2 4q38 10 76 0l-3 11q-35 6-70 0Z" />
-      <rect x="10" y="25" width="60" height="6" rx="1" />
-      <rect x="36" y="14" width="8" height="12" />
-      <path d="M18 14h8l-2 50h-9ZM54 14h8l3 50h-9Z" />
-    </svg>
-  );
-}
-
-/** Con đường của một giai đoạn. */
+/** Đường ray của một chặng: ga đã thuộc mang con dấu, ga cuối là quà của Mochi. */
 function Trail({ days, color }: { days: DayInfo[]; color: string }) {
   const s = useStore();
   const today = activeDay(s);
@@ -63,13 +57,7 @@ function Trail({ days, color }: { days: DayInfo[]; color: string }) {
   const [jumping, setJumping] = useState(false);
   // Rời trang hoặc đóng chặng giữa chừng thì thôi, không tự chuyển trang nữa.
   useEffect(() => () => jump.current?.cancel(), []);
-  let y = 8;
-  const stops = days.map((d, i) => {
-    if (d.day === today) y += MASCOT_ROOM;
-    const stop = { ...d, x: WAVE[i % WAVE.length], y: y + NODE / 2 };
-    y += ROW;
-    return stop;
-  });
+  const stops = days.map((d, i) => ({ ...d, ...place(i) }));
   const home = stops.findIndex((d) => d.day === today);
 
   const jumpTo = (e: MouseEvent, to: number) => {
@@ -104,24 +92,24 @@ function Trail({ days, color }: { days: DayInfo[]; color: string }) {
     setJumping(true);
   };
 
-  const gate = { x: 50, y: y + 68 };
-  const height = y + 104;
-  const reward = skinOfPhase(phaseOf(days[0].day).from).name;
-  const complete = days.every((d) => s.learned[d.day]);
+  const gate = place(days.length);
+  const height = gate.y - NODE / 2 + ROW - 8;
+  const reward = skinOfPhase(phaseOf(days[0].day).from);
+  const left = days.filter((d) => !s.learned[d.day]).length;
+  // Bề ngang nhãn hẹp hơn một cột để hai nhãn cạnh nhau không dính
+  const cell = "absolute flex w-[31%] -translate-x-1/2 flex-col items-center text-center";
 
   return (
     <div className="relative" style={{ height }}>
-      {/* Khung vẽ co giãn theo chiều ngang, nét đường vẫn giữ nguyên độ dày */}
-      <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none" strokeLinecap="round" aria-hidden="true">
+      {/* Khung vẽ co giãn theo chiều ngang, nét ray vẫn giữ nguyên độ dày */}
+      <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none" aria-hidden="true">
         {stops.map((a, i) => {
           const b = stops[i + 1] ?? gate;
-          const mid = (a.y + b.y) / 2;
-          const d = `M${a.x} ${a.y}C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
-          const walked = !!s.learned[a.day];
+          const d = `M${a.x} ${a.y}L${b.x} ${b.y}`;
           return (
             <g key={a.day}>
-              <path d={d} stroke={walked ? color : "var(--line)"} strokeWidth="16" vectorEffect="non-scaling-stroke" />
-              <path d={d} stroke="var(--card)" strokeWidth="2" strokeDasharray="6 9" opacity="0.8" vectorEffect="non-scaling-stroke" />
+              <path d={d} stroke={s.learned[a.day] ? color : "var(--line)"} strokeWidth="12" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={d} stroke="var(--card)" strokeWidth="2.5" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />
             </g>
           );
         })}
@@ -129,37 +117,29 @@ function Trail({ days, color }: { days: DayInfo[]; color: string }) {
 
       <ol>
         {stops.map((d, i) => {
-          const learned = !!s.learned[d.day];
+          const learned = s.learned[d.day];
           const current = d.day === today;
           const open = isDayOpen(d.day, s.learned);
           const due = isDue(s, d.day);
-          const labelRight = d.x < 50;
-          const edge = `calc(${labelRight ? d.x : 100 - d.x}% - ${NODE / 2}px)`;
-          const className = `trail-stop absolute flex items-center gap-3 ${labelRight ? "right-0" : "left-0 flex-row-reverse text-right"}`;
-          const style = { top: d.y - NODE / 2, height: NODE, [labelRight ? "left" : "right"]: edge };
+          const style = { left: `${d.x}%`, top: d.y - NODE / 2 };
           const stop = (
             <>
-              <span
-                className="trail-node"
-                data-state={current ? "current" : learned ? "learned" : undefined}
-                style={{ width: NODE, height: NODE - 6, "--node": color } as React.CSSProperties}
-              >
+              <span className="stop" style={{ width: NODE, height: NODE }}>
                 {learned ? (
-                  <span lang="ja" aria-hidden="true" className="mincho text-2xl leading-none">済</span>
-                ) : open ? (
-                  <span className="text-xl tabular-nums">{d.day}</span>
+                  <Stamp day={d.day} gold={isGold(learned)} className="size-full" />
+                ) : current ? (
+                  <span className="size-full rounded-full border-6 bg-kin" style={{ borderColor: color }} />
                 ) : (
-                  <Icon name="lock" className="size-6 opacity-70" />
+                  <StampSlot shape={shapeOf(d.day)} text={String(d.day)} className="size-full" />
                 )}
               </span>
-              <span className="min-w-0 rounded-lg bg-card/85 px-1">
-                <span className={`block text-xs font-semibold ${due ? "text-repeat" : current ? "text-shu" : "text-muted"}`}>
-                  Ngày {d.day}
-                  {current ? " · Đang học" : due ? " · Cần ôn" : ""}
+              <span className="mt-1 rounded-lg bg-card px-1 text-[0.8125rem] leading-tight">
+                <span className={`block text-xs font-semibold ${due ? "text-repeat" : current ? "text-shu" : "sr-only"}`}>
+                  {current ? "Đang học" : due ? "Cần ôn" : `Ngày ${d.day}`}
                   {learned && <span className="sr-only">, đã thuộc</span>}
                   {!open && <span className="sr-only">, chưa mở</span>}
                 </span>
-                <span className={`line-clamp-2 text-[0.95rem] leading-snug font-semibold ${open ? "" : "text-muted"}`}>
+                <span className={`line-clamp-3 font-semibold text-balance ${open ? "" : "text-muted"}`}>
                   <Ruby s={d.title} />
                 </span>
               </span>
@@ -168,11 +148,11 @@ function Trail({ days, color }: { days: DayInfo[]; color: string }) {
           return (
             <li key={d.day}>
               {open ? (
-                <Link href={`/day/${d.day}`} prefetch={false} onClick={(e) => jumpTo(e, i)} aria-current={current ? "step" : undefined} className={className} style={style}>
+                <Link href={`/day/${d.day}`} prefetch={false} onClick={(e) => jumpTo(e, i)} aria-current={current ? "step" : undefined} className={cell} style={style}>
                   {stop}
                 </Link>
               ) : (
-                <span className={className} style={style}>
+                <span className={cell} style={style}>
                   {stop}
                 </span>
               )}
@@ -183,22 +163,25 @@ function Trail({ days, color }: { days: DayInfo[]; color: string }) {
       {/* Không ở chặng này thì ẩn sẵn, chờ nhảy vào */}
       <span
         ref={mochi}
-        className={`pointer-events-none absolute z-2 origin-bottom -translate-x-1/2 ${home < 0 ? "opacity-0" : ""}`}
-        style={{ left: `${stops[Math.max(home, 0)].x}%`, top: stops[Math.max(home, 0)].y - NODE / 2 - MASCOT_ROOM + 2 }}
+        className={`pointer-events-none absolute z-2 -ml-8 origin-bottom ${home < 0 ? "opacity-0" : ""}`}
+        style={{ left: `${stops[Math.max(home, 0)].x}%`, top: stops[Math.max(home, 0)].y - NODE / 2 - 4 }}
       >
-        <Mascot mood={jumping ? "cheer" : "hi"} className="w-17" />
+        <Mascot mood={jumping ? "cheer" : "hi"} className="w-16" />
       </span>
-      <div className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: "50%", top: y + 6 }}>
-        <Torii done={complete} />
-        <p className="mt-1 text-xs font-semibold whitespace-nowrap text-muted">
-          {complete ? `Đã mở bộ “${reward}”` : `Còn ${days.filter((d) => !s.learned[d.day]).length} ngày để mở bộ “${reward}”`}
-        </p>
+      <div className={cell} style={{ left: `${gate.x}%`, top: gate.y - NODE / 2 }}>
+        <span className="grid place-items-end justify-center overflow-hidden rounded-2xl border-4 bg-kin" style={{ width: NODE, height: NODE, borderColor: color }}>
+          <Mascot skin={reward.id} className={`mt-3 w-13 ${left ? "opacity-40 grayscale" : ""}`} />
+        </span>
+        <span className="mt-1 rounded-lg bg-card px-1 text-[0.8125rem] leading-tight">
+          <span className="block font-semibold text-balance">{reward.name}</span>
+          <span className="block text-xs text-muted">{left ? `Còn ${left} con dấu` : "Đã nhận"}</span>
+        </span>
       </div>
     </div>
   );
 }
 
-/** Lộ trình 140 ngày: mỗi giai đoạn là một chặng, mở ra thành con đường. */
+/** Bản đồ 140 ga: mỗi giai đoạn là một tuyến, mở ra thành đường ray. */
 export function Roadmap({ days }: { days: DayInfo[] }) {
   const s = useStore();
   const current = phaseOf(activeDay(s));
@@ -208,8 +191,8 @@ export function Roadmap({ days }: { days: DayInfo[] }) {
 
   return (
     <section>
-      <h2 className="heading mb-3">Lộ trình 140 ngày</h2>
-      <ol className="space-y-3">
+      <h2 className="heading mb-2">Bản đồ 140 ga</h2>
+      <ol className="space-y-2.5">
         {PHASES.map((p) => {
           const blocker = blockerOf(p, s.learned);
           // Chặng khoá vẫn xem lại được nếu đã có ngày thuộc từ trước.
@@ -225,16 +208,16 @@ export function Roadmap({ days }: { days: DayInfo[] }) {
                 aria-expanded={on}
                 aria-controls={`phase-${p.from}`}
                 onClick={() => setPick(on ? null : p.from)}
-                className="shippo flex w-full items-center gap-3 px-3 py-3 text-left text-white disabled:cursor-not-allowed disabled:saturate-[0.35]"
+                className="flex w-full items-center gap-3 px-3 py-3 text-left text-white disabled:cursor-not-allowed"
                 style={{ backgroundColor: p.color }}
               >
-                <span lang="ja" aria-hidden="true" className="mincho grid size-12 shrink-0 place-items-center rounded-full bg-white text-2xl leading-none font-bold" style={{ color: p.color }}>
+                <span lang="ja" aria-hidden="true" className="font-ja grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-2xl leading-none font-bold" style={{ color: p.color }}>
                   {p.kanji}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block leading-tight font-bold">{p.name}</span>
                   <span className="mt-0.5 block text-sm">
-                    Ngày {p.from}–{p.to} · {blocker ? "Chưa mở" : `${done}/${list.length} đã thuộc`}
+                    Ngày {p.from}–{p.to} · {blocker ? "Chưa mở" : `${done}/${list.length} con dấu`}
                   </span>
                   {blocker ? (
                     // Chỉ chặng kế tiếp mới ghi còn thiếu bao nhiêu
@@ -249,7 +232,7 @@ export function Roadmap({ days }: { days: DayInfo[] }) {
                 </span>
                 <Icon name={locked ? "lock" : "chevron"} className={`size-5 transition-transform ${locked ? "" : on ? "-rotate-90" : "rotate-90"}`} />
               </button>
-              <div id={`phase-${p.from}`} hidden={!on} className="reveal px-4 py-5 sm:px-10">
+              <div id={`phase-${p.from}`} hidden={!on} className="reveal px-2 pt-5 pb-2 sm:px-6">
                 {on && <Trail days={list} color={p.color} />}
               </div>
             </li>

@@ -5,15 +5,13 @@ import { Icon } from "./Icon";
 
 export type Tab = {
   label: string;
-  /** Chữ Hán trang trí, chỉ dùng cho thẻ bước chính. */
-  kanji?: string;
   tone: "copy" | "paste" | "edit" | "repeat" | "sakura" | "teal";
   panel: ReactNode;
 };
 
 /**
  * Nội dung các thẻ do Server Component dựng sẵn, ở đây chỉ ẩn/hiện.
- * `steps`: thẻ bước chính, dính trên đầu và có nút sang bước kế tiếp.
+ * `steps`: các bước chính, vẽ như những ga nối nhau, dính trên đầu và có nút sang bước kế tiếp.
  */
 export function Tabs({ tabs, label, steps = false }: { tabs: Tab[]; label: string; steps?: boolean }) {
   const [active, setActive] = useState(0);
@@ -45,8 +43,8 @@ export function Tabs({ tabs, label, steps = false }: { tabs: Tab[]; label: strin
         onKeyDown={onKeyDown}
         className={
           steps
-            ? "sticky top-17 z-5 -mx-4 flex gap-2 bg-page/95 px-4 pt-3.5 pb-2.5 sm:mx-0 sm:rounded-b-2xl sm:px-2"
-            : "flex gap-1 rounded-2xl bg-page p-1"
+            ? "card sticky top-17 z-5 mt-3 flex px-1 pt-3 pb-2"
+            : "flex gap-1 rounded-full bg-page p-1"
         }
       >
         {tabs.map((t, i) => {
@@ -61,16 +59,22 @@ export function Tabs({ tabs, label, steps = false }: { tabs: Tab[]; label: strin
               aria-selected={on}
               tabIndex={on ? 0 : -1}
               onClick={() => select(i)}
-              className={`tone-${t.tone} flex flex-1 items-center justify-center transition-colors ${
+              className={`tone-${t.tone} relative flex flex-1 items-center justify-center transition-colors ${
                 steps
-                  ? `min-h-15 flex-col rounded-2xl text-xs font-bold ${on ? "shippo bg-(--tone) text-card shadow-md" : "bg-card text-muted"}`
-                  : `min-h-11 rounded-xl px-1 text-[0.95rem] font-bold ${on ? "bg-(--tone) text-card" : "text-muted"}`
+                  ? `min-h-14 flex-col gap-1 text-xs font-bold ${on ? "text-(--tone)" : "text-muted"}`
+                  : `min-h-11 rounded-full px-1 text-[0.95rem] font-bold ${on ? "bg-(--tone) text-card" : "text-muted"}`
               }`}
             >
-              {t.kanji && (
-                <span lang="ja" aria-hidden="true" className="mincho text-2xl leading-tight">
-                  {t.kanji}
-                </span>
+              {steps && (
+                <>
+                  {i > 0 && <span aria-hidden="true" className={`absolute top-3.5 right-1/2 h-1.5 w-full ${i <= active ? "bg-(--tone)" : "bg-line"}`} />}
+                  <span
+                    aria-hidden="true"
+                    className={`display relative z-1 grid size-9 place-items-center rounded-full border-4 border-(--tone) text-base leading-none ${on ? "bg-(--tone) text-card" : "bg-card text-(--tone)"}`}
+                  >
+                    {i + 1}
+                  </span>
+                </>
               )}
               {t.label}
             </button>
@@ -78,10 +82,10 @@ export function Tabs({ tabs, label, steps = false }: { tabs: Tab[]; label: strin
         })}
       </div>
       {tabs.map((t, i) => (
-        <div key={t.label} role="tabpanel" id={`${id}-p${i}`} aria-labelledby={`${id}-t${i}`} hidden={i !== active} className={`reveal ${steps ? "pt-1" : "pt-3"}`}>
+        <div key={t.label} role="tabpanel" id={`${id}-p${i}`} aria-labelledby={`${id}-t${i}`} hidden={i !== active} className="reveal pt-3">
           {t.panel}
           {steps && i < tabs.length - 1 && (
-            <button type="button" onClick={() => select(i + 1)} className={`btn mt-3 w-full tone-${tabs[i + 1].tone} bg-(--tone) text-card`}>
+            <button type="button" onClick={() => select(i + 1)} className={`btn btn-lg mt-3 w-full tone-${tabs[i + 1].tone} bg-(--tone) text-card`}>
               Tiếp: {tabs[i + 1].label}
               <Icon name="chevron" />
             </button>

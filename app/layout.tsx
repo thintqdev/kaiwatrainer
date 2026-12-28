@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Zen_Maru_Gothic } from "next/font/google";
+import { Be_Vietnam_Pro, Dela_Gothic_One, Zen_Maru_Gothic } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Nav } from "@/components/Nav";
-import { Scenery } from "@/components/Scenery";
 import "./globals.css";
 
 const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "700"], variable: "--font-vi" });
+// Chữ tiêu đề và số trên con dấu, có cả tiếng Việt lẫn tiếng Nhật.
+const displayFont = Dela_Gothic_One({ subsets: ["vietnamese", "latin"], weight: "400", variable: "--font-display" });
 // Font Nhật được chia thành nhiều mảnh nhỏ, trình duyệt chỉ tải mảnh có chữ cần dùng.
 const jaFont = Zen_Maru_Gothic({ weight: ["500", "700"], preload: false, variable: "--font-ja" });
 
@@ -23,19 +24,18 @@ export const viewport: Viewport = {
   // Cần để env(safe-area-inset-*) có giá trị, tránh vạch Home đè lên menu.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#c4202f" },
-    { media: "(prefers-color-scheme: dark)", color: "#a11d2b" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d2148" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${font.variable} ${jaFont.variable}`} suppressHydrationWarning>
+    <html lang="vi" className={`${font.variable} ${jaFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <body className="bg-page font-sans text-ink">
         <script>{SEASON_SCRIPT}</script>
-        <Scenery />
         <Header />
-        <main className="mx-auto max-w-2xl px-4 pt-7 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-12">{children}</main>
+        <main className="mx-auto max-w-2xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-12">{children}</main>
         <Nav place="bottom" />
       </body>
     </html>

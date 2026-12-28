@@ -7,6 +7,7 @@ import { Line } from "@/components/Line";
 import { RepeatArea, RepeatLine } from "@/components/Repeat";
 import { Ruby } from "@/components/Ruby";
 import { SpeakButton, SpeakTile } from "@/components/SpeakButton";
+import { StationSign } from "@/components/StationSign";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { dayParams, getDay } from "@/lib/data";
 import { phaseOf } from "@/lib/phases";
@@ -136,7 +137,6 @@ export default async function DayPage({ params }: PageProps<"/day/[day]">) {
 
   const tabs: Tab[] = d.patterns.map((p, i) => ({
     label: `Mẫu ${i + 1}`,
-    kanji: "一二三"[i],
     tone: "copy",
     panel: <PatternPanel p={p} />,
   }));
@@ -144,7 +144,6 @@ export default async function DayPage({ params }: PageProps<"/day/[day]">) {
   if (hasEdit) {
     tabs.push({
       label: "EDIT",
-      kanji: "直",
       tone: "edit",
       panel: (
         <Block tone="edit" title="EDIT" hint="Đổi thành chuyện của chính bạn">
@@ -192,7 +191,6 @@ export default async function DayPage({ params }: PageProps<"/day/[day]">) {
 
   tabs.push({
     label: "REPEAT",
-    kanji: "反",
     tone: "repeat",
     panel: (
       <div className="space-y-3">
@@ -238,42 +236,17 @@ export default async function DayPage({ params }: PageProps<"/day/[day]">) {
   return (
     <DayGate day={d.day}>
       <article className="reveal">
-        <header className="card p-4 sm:p-6">
-          <nav aria-label="Chuyển ngày" className="flex items-center justify-between gap-2">
-            {prev ? (
-              <DayArrow day={prev.day} icon="back" />
-            ) : (
-              <span className="size-11" />
-            )}
-            <p className="text-center text-sm leading-snug text-muted">
-              <span className="block text-lg font-bold text-shu">Ngày {d.day}</span>
-              {phase.name}
-            </p>
-            {next ? (
-              <DayArrow day={next.day} icon="chevron" />
-            ) : (
-              <span className="size-11" />
-            )}
-          </nav>
-          <div className="mt-2 flex items-center gap-3">
-            <span
-              lang="ja"
-              aria-hidden="true"
-              className="shippo mincho grid size-14 shrink-0 place-items-center rounded-2xl text-3xl leading-none font-bold text-white"
-              style={{ backgroundColor: phase.color }}
-            >
-              {phase.kanji}
-            </span>
-            <div className="min-w-0">
-              <h1 className="text-xl leading-tight font-bold text-balance sm:text-2xl">
-                <Ruby s={d.title} />
-              </h1>
-              <p className="mt-0.5 leading-snug text-muted">
-                <Ruby s={d.situation} />
-              </p>
-            </div>
-          </div>
-        </header>
+        <StationSign
+          day={d.day}
+          phase={phase}
+          title={d.title}
+          prev={prev && <DayArrow day={prev.day} title={prev.title} side="prev" />}
+          next={next && <DayArrow day={next.day} title={next.title} side="next" />}
+        >
+          <p className="mt-0.5 text-[0.95rem] leading-snug text-muted">
+            <Ruby s={d.situation} />
+          </p>
+        </StationSign>
         <Tabs key={d.day} tabs={tabs} label="Các bước của bài" steps />
       </article>
     </DayGate>

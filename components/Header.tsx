@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isIos } from "@/lib/ios";
+import { LINE_STRIPES } from "@/lib/phases";
 import { canTranscribe } from "@/lib/recorder";
-import { SEASONS, type Season } from "@/lib/season";
+import { SEASONS, useMounted, useSeason, type Season } from "@/lib/season";
 import { isFemale, speak, useJaVoices, useSpeechFailed } from "@/lib/speech";
 import { startSync, useSync } from "@/lib/sync";
 import { Icon } from "./Icon";
@@ -45,14 +46,20 @@ export function Header() {
     el.toggleAttribute("data-no-meaning", !meaning);
   }, [furigana, meaning]);
 
+  const mounted = useMounted();
+  const shownSeason = useSeason();
+  useEffect(() => {
+    if (mounted) document.documentElement.dataset.season = shownSeason;
+  }, [mounted, shownSeason]);
+
   useEffect(startSync, []);
 
   return (
-    <header className="noren sticky top-0 z-10 bg-beni text-white">
+    <header className="sticky top-0 z-10 bg-card">
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-[max(1rem,env(safe-area-inset-left))] py-1.5">
-        <Link href="/" aria-label="Mochi Kaiwa, trang chủ" className="mr-auto shrink-0 flex min-h-11 items-center gap-2.5 text-lg font-bold">
-          <img src="/icon-192.png" alt="" width={36} height={36} className="size-9 rounded-full ring-2 ring-white" />
-          <span className="whitespace-nowrap sm:max-md:hidden">Mochi Kaiwa</span>
+        <Link href="/" aria-label="Mochi Kaiwa, trang chủ" className="mr-auto shrink-0 flex min-h-11 items-center gap-2.5">
+          <img src="/icon-192.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
+          <span className="display text-lg whitespace-nowrap sm:max-lg:hidden">Mochi Kaiwa</span>
         </Link>
         <Nav place="top" />
         <button
@@ -61,13 +68,14 @@ export function Header() {
           aria-controls="settings"
           aria-label="Cài đặt"
           onClick={() => setOpen(!open)}
-          className={`grid size-11 place-items-center rounded-xl ${open ? "bg-white text-[#c4202f]" : "hover:bg-white/15"}`}
+          className={`grid size-11 place-items-center rounded-xl ${open ? "bg-kin text-kon" : "hover:bg-page"}`}
         >
           <Icon name="settings" />
         </button>
       </div>
+      <div className="livery" style={{ background: LINE_STRIPES }} />
       {open && (
-        <div id="settings" className="bg-card text-ink">
+        <div id="settings" className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line">
           <div className="mx-auto max-w-2xl space-y-1 px-4 py-3">
           <InstallHint />
           <Link href="/sync" onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between gap-4">
